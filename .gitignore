@@ -1,0 +1,12 @@
+# your settings and data stay here
+.env
+compose.override.yaml
+state/
+*.sqlite
+*.log
+__pycache__/
+# editor leftovers
+*.bak
+*.old
+*~
+*.sw?

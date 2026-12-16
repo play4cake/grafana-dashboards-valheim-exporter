@@ -1,0 +1,31 @@
+# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+groups:
+  - name: valheim-exporter
+    rules:
+      - alert: ValheimExporterDown
+        expr: up{job="valheim-exporter"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "valheim-exporter for {{ $labels.server }} does not answer"
+      - alert: ValheimLogNotReadable
+        expr: valheim_exporter_log_readable == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "valheim-exporter can't read the log of {{ $labels.server }}"
+      - alert: ValheimServerDown
+        expr: a2s_server_up{job="valheim-exporter"} == 0 and valheim_exporter_log_readable == 1
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Valheim server {{ $labels.server }} is down"
+      - alert: ValheimWorldNotSaved
+        # the default save interval is 30 minutes
+        expr: >-
+          a2s_server_up{job="valheim-exporter"} == 1
+          and time() - (valheim_world_last_save_timestamp_seconds > 0 or valheim_server_start_timestamp_seconds > 0) > 7200
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The world of {{ $labels.server }} was not saved for more than 2 hours"

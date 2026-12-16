@@ -1,0 +1,35 @@
+# valheim-exporter for Podman (Quadlet, rootful). Install:
+#   podman build -t localhost/valheim-exporter .
+#   nano deploy/quadlet/valheim-exporter.container          # your path in Volume=
+#   install -m 644 deploy/quadlet/valheim-exporter.container /etc/containers/systemd/
+#   systemctl daemon-reload && systemctl start valheim-exporter
+[Unit]
+Description=valheim-exporter: Valheim server metrics for Prometheus
+
+[Container]
+ContainerName=valheim-exporter
+Image=localhost/valheim-exporter:latest
+Pull=never
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+# SELinux: read the folder of the game container without changing its labels
+SecurityLabelDisable=true
+# time zone of the game server
+Environment=TZ=UTC
+# the folder and not the file: LinuxGSM makes a new file on every start
+Volume=/opt/valheim/data/log/console:/logs:ro
+Exec=--log /logs/vhserver-console.log
+PublishPort=127.0.0.1:27001:27001
+HealthCmd=wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1' || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=15s
+LogDriver=journald
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

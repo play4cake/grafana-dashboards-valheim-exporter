@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Exporter tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Dashboards are built from the current script
+        run: python3 tools/make-dashboards.py --check
+
+      - name: ShellCheck
+        run: shellcheck tools/*.sh
+
+      - name: Compose file with the example settings
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          rm .env
+
+      - name: Quadlet file
+        run: |
+          mkdir /tmp/units
+          cp deploy/quadlet/*.container /tmp/units/
+          sudo QUADLET_UNIT_DIRS=/tmp/units /usr/libexec/podman/quadlet -dryrun | grep -q 'podman run'
+
+      - name: Start the demo
+        run: docker compose -f demo/compose.yaml up -d --build --quiet-pull
+
+      - name: Grafana shows the dashboards, Prometheus has the data, the alert rules are valid
+        run: |
+          d="docker compose -f demo/compose.yaml"
+          for i in $(seq 60); do
+            curl -fs http://127.0.0.1:3000/api/health >/dev/null && break
+            sleep 2
+          done
+          for lang in en ru; do
+            curl -fs "http://127.0.0.1:3000/api/dashboards/uid/valheim-exporter-$lang" | jq -e '.dashboard.panels | length > 10'
+          done
+          $d exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
+          $d exec -T prometheus promtool query instant http://localhost:9090 'a2s_server_up == 1' | grep 'valheim-exporter'
+          $d exec -T prometheus promtool query instant http://localhost:9090 'count_over_time(a2s_server_up[6d]) > 1000' | grep 'valheim-exporter'
+
+      - name: Logs
+        if: failure()
+        run: docker compose -f demo/compose.yaml logs --tail 50

@@ -1,0 +1,32 @@
+# The exporter for your server.
+#   cp .env.example .env && nano .env
+#   docker compose up -d --build
+#   curl -s http://127.0.0.1:27001/metrics | grep a2s_server
+
+services:
+  valheim-exporter:
+    build: .
+    image: valheim-exporter
+    container_name: valheim-exporter
+    restart: unless-stopped
+    # no rights at all, it only reads the log
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--log", "/logs/vhserver-console.log"]
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      # the folder and not the file: LinuxGSM makes a new file on every start
+      - ${LOG_DIR:?set it in .env}:/logs:ro
+    ports:
+      - "${LISTEN_IP:-127.0.0.1}:27001:27001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: "2m", max-file: "3" }
