@@ -36,11 +36,15 @@ def build(lang):
              "fieldConfig": {"defaults": defaults or {}, "overrides": overrides or []}, "options": options or {}}
         if transformations:
             p["transformations"] = transformations
-        panels.append(p)
+        sink[0].append(p)
 
-    def row(title, y):
-        panels.append({"id": next(ids), "type": "row", "title": title, "collapsed": False, "panels": [],
-                       "gridPos": {"h": 1, "w": 24, "x": 0, "y": y}})
+    sink = [panels]                         # where new panels go: the dashboard or a collapsed row
+
+    def row(title, y, collapsed=False):
+        r = {"id": next(ids), "type": "row", "title": title, "collapsed": collapsed, "panels": [],
+             "gridPos": {"h": 1, "w": 24, "x": 0, "y": y}}
+        panels.append(r)
+        sink[0] = r["panels"] if collapsed else panels
 
     def stat(title, expr, x, y, w, h=4, unit="none", legend="", background=False, mappings=None, steps=None, color=BLUE,
              decimals=None, desc="", no_value="—"):
@@ -55,12 +59,17 @@ def build(lang):
                "textMode": "name" if legend else "value", "wideLayout": True, "showPercentChange": False, "orientation": "auto",
                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}}, desc=desc)
 
-    def graph(title, targets, x, y, w, h, unit="none", overrides=None, draw="line", fill=18, desc="", decimals=None):
+    def graph(title, targets, x, y, w, h, unit="none", overrides=None, draw="line", fill=18, desc="", decimals=None, interp=None,
+              no_value=None, stack=False):
         d = {"unit": unit, "min": 0, "color": {"mode": "palette-classic"},
              "custom": {"drawStyle": draw, "lineWidth": 2, "fillOpacity": fill, "gradientMode": "opacity", "showPoints": "never",
-                        "lineInterpolation": "smooth" if draw == "line" else "linear", "spanNulls": True}}
+                        "lineInterpolation": interp or ("smooth" if draw == "line" else "linear"), "spanNulls": True}}
         if decimals is not None:
             d["decimals"] = decimals
+        if no_value:
+            d["noValue"] = no_value
+        if stack:
+            d["custom"]["stacking"] = {"mode": "normal", "group": "A"}
         panel("timeseries", title, targets, x, y, w, h, d,
               {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": True, "calcs": []},
                "tooltip": {"mode": "multi", "sort": "desc"}}, overrides, desc)
@@ -68,6 +77,25 @@ def build(lang):
     def paint(name, color, *extra):
         return {"matcher": {"id": "byName", "options": name},
                 "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": color}}] + [{"id": k, "value": v} for k, v in extra]}
+
+    def labels_table(title, expr, x, y, w, h, columns, empty, value=None, sort=None, desc=""):
+        # columns: label -> header, in this order; value: (header, mappings) to show the value too
+        names = list(columns)
+        hide = {"Time": True, "__name__": True, "job": True, "instance": True, "server": True}
+        if not value:
+            hide["Value"] = True
+        index = {n: i for i, n in enumerate(names + (["Value"] if value else []))}
+        rename = dict(columns, **({"Value": value[0]} if value else {}))
+        overrides = []
+        if value:
+            overrides.append({"matcher": {"id": "byName", "options": value[0]},
+                              "properties": [{"id": "mappings", "value": value[1]},
+                                             {"id": "custom.cellOptions", "value": {"type": "color-text"}}]})
+        panel("table", title, [tgt(expr, instant=True, fmt="table")], x, y, w, h,
+              {"noValue": empty, "custom": {"align": "auto", "cellOptions": {"type": "auto"}}},
+              {"showHeader": True, "cellHeight": "sm", "footer": {"show": False},
+               "sortBy": [{"displayName": rename.get(sort or names[0], sort or names[0]), "desc": False}]},
+              overrides, desc, [{"id": "organize", "options": {"excludeByName": hide, "indexByName": index, "renameByName": rename}}])
 
     updown = [{"type": "value", "options": {"0": {"text": "OFFLINE", "color": RED, "index": 0},
                                             "1": {"text": "ONLINE", "color": GREEN, "index": 1}}}]
@@ -161,6 +189,79 @@ def build(lang):
           [tgt(f"increase(valheim_world_saves_total{S}[1h])", saves, interval="1h"),
            tgt(f"time() - (valheim_world_last_backup_timestamp_seconds{S} > 0)", backup, "B")], 16, y, 8, 8, decimals=0,
           overrides=[paint(saves, GREEN), paint(backup, ORANGE, ("unit", "s"), ("custom.axisPlacement", "right"))])
+    y += 8
+
+    # ---- the save file (--worlds), works without mods
+    need_worlds = t("needs --worlds", "нужен --worlds")
+    defeated = [{"type": "value", "options": {"0": {"text": t("not yet", "ещё нет"), "color": GREY, "index": 0},
+                                              "1": {"text": t("defeated", "побеждён"), "color": GREEN, "index": 1}}}]
+    labels_table(t("Bosses", "Боссы"), f"valheim_world_boss_defeated{S}", 0, y, 8, 10, {"order": "#", "boss": t("Boss", "Босс")}, need_worlds,
+                 value=(t("Status", "Статус"), defeated), sort="order",
+                 desc=t("From the last save of the world", "По последнему сейву мира"))
+    stat(t("Day of the world", "День мира"), f"valheim_world_day{S}", 8, y, 4, decimals=0, color=PURPLE, no_value=need_worlds,
+         desc=t("World time from the save / 30 minutes. The time goes on only when somebody plays",
+                "Игровое время из сейва / 30 минут. Время идёт, только когда кто-то играет"))
+    stat(t("Bosses defeated", "Побеждено боссов"), f"valheim_world_bosses_defeated{S}", 12, y, 4, unit="suffix: / 7", decimals=0,
+         color=GREEN, no_value=need_worlds)
+    stat(t("Save on disk", "Сейв на диске"), f"sum(valheim_world_save_bytes{S})", 16, y, 4, unit="bytes", decimals=1,
+         no_value=need_worlds, desc=t("The world file and all its chunk files", "Файл мира и все его файлы chunk"))
+    stat(t("Chunk files", "Файлов chunk"), f"valheim_world_chunk_files{S}", 20, y, 4, decimals=0, color=TEXT, no_value=need_worlds)
+    chunks_db2 = t("world file", "файл мира")
+    graph(t("Size of the save", "Размер сейва"),
+          [tgt(f'valheim_world_save_bytes{{server=~"$server", file="chunks"}}', "chunks"),
+           tgt(f'valheim_world_save_bytes{{server=~"$server", file="db2"}}', chunks_db2, "B")],
+          8, y + 4, 16, 6, unit="bytes", interp="stepAfter", stack=True, no_value=need_worlds,
+          overrides=[paint("chunks", BLUE), paint(chunks_db2, PURPLE)])
+    y += 10
+
+    # ---- mods (--bepinex), folded: a vanilla server has nothing here
+    row(t("Mods (BepInEx)", "Моды (BepInEx)"), y, collapsed=True)
+    y += 1
+    need_bepinex = t("needs --bepinex", "нужен --bepinex")
+    done = [{"type": "value", "options": {"0": {"text": t("loading", "грузится"), "color": ORANGE, "index": 0},
+                                          "1": {"text": t("complete", "загружены"), "color": GREEN, "index": 1}}}]
+    stat(t("Plugins loaded", "Загружено плагинов"), f"valheim_mods_loaded_plugins{S}", 0, y, 4, decimals=0, no_value=need_bepinex)
+    stat(t("Startup", "Загрузка"), f"valheim_mods_startup_complete{S}", 4, y, 4, background=True, mappings=done,
+         steps=[{"color": ORANGE, "value": None}, {"color": GREEN, "value": 1}], no_value=need_bepinex)
+    stat(t("Exceptions", "Исключения"), f"valheim_mods_exceptions{S}", 8, y, 4, decimals=0, no_value=need_bepinex,
+         steps=[{"color": GREEN, "value": None}, {"color": RED, "value": 1}],
+         desc=t("Lines with an exception in BepInEx/LogOutput.log since the server started",
+                "Строки с исключением в BepInEx/LogOutput.log с запуска сервера"))
+    stat(t("Updates", "Обновления"), f"sum(valheim_mod_update_available{S})", 12, y, 4, decimals=0, no_value=need_bepinex,
+         steps=[{"color": GREEN, "value": None}, {"color": ORANGE, "value": 1}],
+         desc=t("Packages with another version on Thunderstore. Nothing is updated by itself",
+                "Пакеты, у которых на Thunderstore другая версия. Сами ничего не обновляются"))
+    stat(t("Thunderstore checked", "Проверка Thunderstore"), f"time() - (valheim_mod_update_check_timestamp_seconds{S} > 0)",
+         16, y, 4, unit="s", decimals=0, no_value=t("off or not yet", "выкл. или ещё не было"),
+         steps=[{"color": GREEN, "value": None}, {"color": ORANGE, "value": 50400}],
+         desc=t("Time since the last check, every 6 hours by default (CHECK_UPDATES)",
+                "Сколько прошло с проверки, по умолчанию раз в 6 часов (CHECK_UPDATES)"))
+    stat(t("Server FPS", "FPS сервера"), f"valheim_ds_server_fps{S}", 20, y, 4, decimals=1, color=PURPLE,
+         no_value=t("no Dedicated Simulation", "нет Dedicated Simulation"),
+         desc=t("Written by the Dedicated Simulation mod every 5 minutes", "Пишет мод Dedicated Simulation раз в 5 минут"))
+    y += 4
+    yes_no = [{"type": "value", "options": {"0": {"text": " ", "index": 0},
+                                            "1": {"text": t("deprecated", "устарел"), "color": ORANGE, "index": 1}}}]
+    labels_table(t("Packages", "Пакеты"), f"valheim_mod_package_info{S}", 0, y, 12, 9,
+                 {"package": t("Package", "Пакет"), "version": t("Installed", "Стоит"), "latest": t("Latest", "Последняя"),
+                  "deprecated": t("Deprecated", "Устарел")}, t("no packages in BepInEx/plugins", "нет пакетов в BepInEx/plugins"),
+                 desc=t("Folders plugins/<Author>-<Package> with manifest.json, the latest version is from Thunderstore",
+                        "Папки plugins/<Автор>-<Пакет> с manifest.json, последняя версия — с Thunderstore"))
+    sink[0][-1]["fieldConfig"]["overrides"].append(
+        {"matcher": {"id": "byName", "options": t("Deprecated", "Устарел")},
+         "properties": [{"id": "mappings", "value": yes_no}, {"id": "custom.cellOptions", "value": {"type": "color-text"}}]})
+    labels_table(t("Loaded plugins", "Загруженные плагины"), f"valheim_mod_loaded_info{S}", 12, y, 12, 9,
+                 {"plugin": t("Plugin", "Плагин"), "version": t("Version", "Версия")}, need_bepinex)
+    y += 9
+    graph(t("Server frame time", "Время кадра сервера"), [tgt(f"valheim_ds_frame_ms{S}", "{{stat}}")], 0, y, 8, 8, unit="ms",
+          desc=t("Dedicated Simulation, 5 minute windows. 20 ms = 50 FPS", "Dedicated Simulation, окна по 5 минут. 20 мс = 50 FPS"))
+    graph(t("Full send queue, by player", "Забитая очередь отправки"), [tgt(f"valheim_ds_net_queue_full_ratio{S}", "{{player}}")],
+          8, y, 8, 8, unit="percentunit",
+          desc=t("Share of send ticks with a full queue: the server can't send all data to the player. Above 5% players see lag",
+                 "Доля тиков с полной очередью: сервер не успевает отправить игроку данные. Больше 5% — игроки видят лаги"))
+    graph(t("Errors in the BepInEx log", "Ошибки в логе BepInEx"),
+          [tgt(f"sum by (level) (valheim_mods_log_errors{S})", "{{level}}")], 16, y, 8, 8, decimals=0, interp="stepAfter",
+          overrides=[paint("Error", RED), paint("Fatal", PURPLE), paint("Warning", ORANGE)])
 
     return {"uid": f"valheim-exporter-{lang}", "title": t("Valheim server", "Сервер Valheim"),
             "description": t("Valheim server from its console log, works with crossplay",

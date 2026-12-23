@@ -25,6 +25,7 @@
 | [🚀 1. Start the exporter](#en-exporter) | [🚀 1. Запустить экспортер](#ru-exporter) |
 | [🔥 2. Add it to Prometheus](#en-prometheus) | [🔥 2. Добавить в Prometheus](#ru-prometheus) |
 | [📊 3. Import the dashboard](#en-dashboard) | [📊 3. Импортировать дашборд](#ru-dashboard) |
+| [🧩 Optional: the world save and mods](#en-optional) | [🧩 Дополнительно: сейв мира и моды](#ru-optional) |
 | [🔒 Safety](#en-safety) | [🔒 Безопасность](#ru-safety) |
 | [❓ Problems](#en-problems) | [❓ Если что-то не так](#ru-problems) |
 | [📄 License](#en-license) | [📄 Лицензия](#ru-license) |
@@ -35,7 +36,7 @@
 
 You turned on crossplay, and monitoring stopped seeing your **Valheim** server? With crossplay the server does not answer Steam queries, so the usual exporters show nothing. This one reads the console log instead.
 
-There are two parts: a small exporter for Prometheus and a ready Grafana dashboard in English and Russian. No mods, nothing is installed into the server.
+There are two parts: a small exporter for Prometheus and a ready Grafana dashboard in English and Russian. No mods, nothing is installed into the server. If you want more, it can also read the world save and, on a modded server, the BepInEx log.
 
 <p align="center"><img src="docs/dashboard-en.png" alt="Valheim server dashboard" width="100%"></p>
 
@@ -54,6 +55,8 @@ There are two parts: a small exporter for Prometheus and a ready Grafana dashboa
 - 🔑 the current join code, it changes after a restart
 - 💾 when the world was saved, how long it took, when the last backup was made
 - 🌍 how the world grows (ZDOs)
+- 🗓️ the day of the world, defeated bosses and the size of the save, [if you want](#en-optional)
+- 🧩 on a modded server: loaded BepInEx plugins, errors, new versions on Thunderstore, server FPS and lag from the Dedicated Simulation mod, [if you want](#en-optional)
 
 The main metrics have the same names as in a2s-exporter (`a2s_server_up`, `a2s_server_players`), so alerts for your other game servers work here too.
 
@@ -125,12 +128,39 @@ networks:
     external: true
 ```
 
-Ready alerts are in [alerts.yml](deploy/prometheus/alerts.yml): the server is down, the world is not saved, the log is not readable.
+Ready alerts are in [alerts.yml](deploy/prometheus/alerts.yml): the server is down, the world is not saved, the log is not readable. For a modded server also: the mods did not load, a mod has a new version.
 
 <a id="en-dashboard"></a>
 ## 📊 3. Import the dashboard
 
 Grafana → **Dashboards** → **New** → **Import** → upload [valheim-exporter-en.json](dashboards/valheim-exporter-en.json). Then choose your Prometheus and a server at the top.
+
+<a id="en-optional"></a>
+## 🧩 Optional: the world save and mods
+
+Both are off until you give the exporter the folder. The folders are read-only, nothing in them is changed.
+
+- `--worlds` is the `worlds_local` folder. The exporter reads only the last finished save (`_main.N.db2`) and shows the day of the world, the defeated bosses and the size of the save. A vanilla server is enough.
+- `--bepinex` is the `BepInEx` folder of a modded server. From `LogOutput.log`: which plugins loaded, errors and exceptions, when BepInEx started. Packages are found in `plugins/<Author>-<Package>/manifest.json`, the way r2modman installs them. If the server has the [Dedicated Simulation](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Dedicated_Simulation/) mod, its lines give server FPS, frame time and full send queues by player.
+
+With LinuxGSM in Docker, put this in `compose.override.yaml` (next to the network from step 2, if you have it):
+
+```yaml
+services:
+  valheim-exporter:
+    command: ["--log", "/logs/vhserver-console.log", "--worlds", "/worlds", "--bepinex", "/bepinex"]
+    volumes:
+      - /opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
+      - /opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
+    tmpfs:
+      - /bepinex/config        # hides the configs of the mods from the exporter
+```
+
+Keep only the lines you need. With Podman, the same lines are in [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). The panels are in the **World** row and in the folded **Mods (BepInEx)** row.
+
+> 🔑 The exporter needs only `LogOutput.log` and `plugins/*/manifest.json`, but the folder has `config/` too, and configs of mods can have passwords and Discord webhooks. The `tmpfs` line puts an empty folder over it, so the exporter can't read them. Mount the folder, not `LogOutput.log` alone: BepInEx makes a new file on every start, and a mounted file would stay the old one.
+
+> 🧩 With `--bepinex` the exporter asks thunderstore.io every 6 hours if the installed packages have new versions. It only tells you, nothing is updated. Thunderstore sees the IP address of the server, the full list of installed packages (author and name) and the version of the exporter. Change the interval with `CHECK_UPDATES` in `.env` (seconds), `0` turns it off.
 
 <a id="en-safety"></a>
 ## 🔒 Safety
@@ -138,6 +168,8 @@ Grafana → **Dashboards** → **New** → **Import** → upload [valheim-export
 - **The metrics have nicknames, the server name and the join code.** The port is open only on `127.0.0.1`. Don't open it to the internet, and think twice before you make the dashboard public.
 - The exporter only reads the log. It works as `nobody`, without any rights, and the folder is mounted read-only.
 - Passwords, Steam IDs and IP addresses don't get into the metrics.
+- The exporter goes to the internet only with `--bepinex`: a request to thunderstore.io for each installed package, every 6 hours. Thunderstore sees the IP address of the server, the full list of installed packages (author and name) and the version of the exporter in the User-Agent. `CHECK_UPDATES=0` turns it off.
+- With `--bepinex`, hide `BepInEx/config` from the exporter (the `tmpfs` line in the [example](#en-optional)): configs of mods can have passwords.
 
 <a id="en-problems"></a>
 ## ❓ Problems
@@ -146,6 +178,7 @@ Grafana → **Dashboards** → **New** → **Import** → upload [valheim-export
 - ⏳ **The server crashed, but it is still ONLINE.** After a normal stop the status changes at once. After a crash it takes up to 15 minutes, because the server writes to the log every 10 minutes. You can change it with `--stale`.
 - 📄 **OFFLINE from the start and the container is unhealthy.** The exporter can't read the log, the reason is in `docker logs valheim-exporter`. The log must be readable for everyone, and you must mount the folder, not the file.
 - 📭 **The list of servers is empty.** The target in Prometheus has no `server` label.
+- 🗓️ **"needs --worlds" on the World row.** The exporter has no `--worlds`, or the folder is empty. The day and bosses appear after the next save of the world, it comes every 30 minutes.
 
 Tested with crossplay on LinuxGSM, Prometheus 3.17 and Grafana 13.2.
 
@@ -166,7 +199,7 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-val
 
 Включили кроссплей, и мониторинг перестал видеть ваш сервер **Valheim**? С кроссплеем сервер не отвечает на запросы Steam, поэтому обычные экспортеры ничего не показывают. Этот читает консольный лог.
 
-Здесь две части: небольшой экспортер для Prometheus и готовый дашборд Grafana на русском и английском. Без модов, на сервер ничего ставить не надо.
+Здесь две части: небольшой экспортер для Prometheus и готовый дашборд Grafana на русском и английском. Без модов, на сервер ничего ставить не надо. Если хочется больше, он читает ещё сейв мира, а на сервере с модами — лог BepInEx.
 
 <p align="center"><img src="docs/dashboard-ru.png" alt="Дашборд сервера Valheim" width="100%"></p>
 
@@ -185,6 +218,8 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-val
 - 🔑 текущий код подключения, он меняется после перезапуска
 - 💾 когда сохранялся мир, сколько это заняло, когда была последняя автокопия
 - 🌍 как растёт мир (ZDO)
+- 🗓️ день мира, побеждённые боссы и размер сейва, [если захотите](#ru-optional)
+- 🧩 на сервере с модами: какие плагины BepInEx загрузились, ошибки, новые версии на Thunderstore, FPS сервера и лаги от мода Dedicated Simulation, [если захотите](#ru-optional)
 
 Основные метрики называются так же, как в a2s-exporter (`a2s_server_up`, `a2s_server_players`), поэтому алерты для других игровых серверов подойдут и сюда.
 
@@ -256,12 +291,39 @@ networks:
     external: true
 ```
 
-Готовые алерты лежат в [alerts.yml](deploy/prometheus/alerts.yml): сервер упал, мир не сохраняется, лог не читается.
+Готовые алерты лежат в [alerts.yml](deploy/prometheus/alerts.yml): сервер упал, мир не сохраняется, лог не читается. Для сервера с модами ещё: моды не загрузились, у мода вышла новая версия.
 
 <a id="ru-dashboard"></a>
 ## 📊 3. Импортировать дашборд
 
 Grafana → **Dashboards** → **New** → **Import** → загрузите [valheim-exporter-ru.json](dashboards/valheim-exporter-ru.json). Потом выберите вверху свой Prometheus и сервер.
+
+<a id="ru-optional"></a>
+## 🧩 Дополнительно: сейв мира и моды
+
+Обе части выключены, пока вы не дадите экспортеру папку. Папки подключаются только на чтение, в них ничего не меняется.
+
+- `--worlds` — папка `worlds_local`. Экспортер читает только последний законченный сейв (`_main.N.db2`) и показывает день мира, побеждённых боссов и размер сейва. Подойдёт и ванильный сервер.
+- `--bepinex` — папка `BepInEx` сервера с модами. Из `LogOutput.log`: какие плагины загрузились, ошибки и исключения, когда стартовал BepInEx. Пакеты ищутся в `plugins/<Автор>-<Пакет>/manifest.json`, так их ставит r2modman. Если на сервере стоит мод [Dedicated Simulation](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Dedicated_Simulation/), по его строкам видно FPS сервера, время кадра и забитые очереди отправки по игрокам.
+
+Для LinuxGSM в Docker впишите это в `compose.override.yaml` (рядом с сетью из шага 2, если она есть):
+
+```yaml
+services:
+  valheim-exporter:
+    command: ["--log", "/logs/vhserver-console.log", "--worlds", "/worlds", "--bepinex", "/bepinex"]
+    volumes:
+      - /opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
+      - /opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
+    tmpfs:
+      - /bepinex/config        # прячет конфиги модов от экспортера
+```
+
+Оставьте только нужные строки. Для Podman те же строки есть в [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). Панели — в ряду **Мир** и в свёрнутом ряду **Моды (BepInEx)**.
+
+> 🔑 Экспортеру нужны только `LogOutput.log` и `plugins/*/manifest.json`, но в папке есть и `config/`, а в конфигах модов бывают пароли и Discord-вебхуки. Строка `tmpfs` кладёт поверх неё пустую папку, и экспортер их не видит. Подключайте папку, а не один `LogOutput.log`: BepInEx при каждом старте создаёт новый файл, а подключённый файл так и останется старым.
+
+> 🧩 С `--bepinex` экспортер раз в 6 часов спрашивает thunderstore.io, нет ли у установленных пакетов новых версий. Он только сообщает, сам ничего не обновляет. Thunderstore при этом видит IP-адрес сервера, полный список установленных пакетов (автор и имя) и версию экспортера. Интервал меняется в `.env` переменной `CHECK_UPDATES` (секунды), `0` выключает проверку.
 
 <a id="ru-safety"></a>
 ## 🔒 Безопасность
@@ -269,6 +331,8 @@ Grafana → **Dashboards** → **New** → **Import** → загрузите [va
 - **В метриках есть ники, имя сервера и код подключения.** Порт открыт только на `127.0.0.1`. Не открывайте его в интернет и хорошо подумайте, прежде чем делать дашборд публичным.
 - Экспортер только читает лог. Он работает от `nobody`, без каких-либо прав, папка подключена без права записи.
 - Пароли, Steam ID и IP-адреса в метрики не попадают.
+- В интернет экспортер ходит только с `--bepinex`: раз в 6 часов запрос на thunderstore.io по каждому установленному пакету. Thunderstore видит IP-адрес сервера, полный список установленных пакетов (автор и имя) и версию экспортера в User-Agent. `CHECK_UPDATES=0` это выключает.
+- С `--bepinex` спрячьте от экспортера `BepInEx/config` (строка `tmpfs` в [примере](#ru-optional)): в конфигах модов бывают пароли.
 
 <a id="ru-problems"></a>
 ## ❓ Если что-то не так
@@ -277,6 +341,7 @@ Grafana → **Dashboards** → **New** → **Import** → загрузите [va
 - ⏳ **Сервер упал, а статус ONLINE.** После обычной остановки статус меняется сразу. После падения — до 15 минут, потому что сервер пишет в лог раз в 10 минут. Меняется ключом `--stale`.
 - 📄 **OFFLINE с самого начала, контейнер unhealthy.** Экспортер не может прочитать лог, причина видна в `docker logs valheim-exporter`. Лог должен быть открыт на чтение всем, а подключать надо папку, а не файл.
 - 📭 **Список серверов пуст.** У цели в Prometheus нет метки `server`.
+- 🗓️ **«нужен --worlds» в ряду «Мир».** У экспортера нет `--worlds` или папка пуста. День и боссы появятся после следующего сохранения мира, оно бывает раз в 30 минут.
 
 Проверено с кроссплеем на LinuxGSM, Prometheus 3.17 и Grafana 13.2.
 

@@ -30,7 +30,10 @@ services:
     depends_on:
       make-demo: { condition: service_completed_successfully }
     # the demo log does not grow, so the server must not become "offline"
-    command: ["--log", "/demo/vhserver-console.log", "--stale", "31536000"]
+    command: ["--log", "/demo/vhserver-console.log", "--stale", "31536000", "--worlds", "/demo/worlds", "--bepinex", "/demo/BepInEx"]
+    environment:
+      # the demo mods are invented, don't ask Thunderstore about them
+      CHECK_UPDATES: "0"
     volumes:
       - demo:/demo:ro
 

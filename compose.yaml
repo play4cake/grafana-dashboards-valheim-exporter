@@ -2,6 +2,7 @@
 #   cp .env.example .env && nano .env
 #   docker compose up -d --build
 #   curl -s http://127.0.0.1:27001/metrics | grep a2s_server
+# The world save and mods are optional, see "Optional: the world save and mods" in README.md.
 
 services:
   valheim-exporter:
@@ -16,6 +17,8 @@ services:
     command: ["--log", "/logs/vhserver-console.log"]
     environment:
       TZ: ${TZ:-UTC}
+      # with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never
+      CHECK_UPDATES: ${CHECK_UPDATES:-21600}
     volumes:
       # the folder and not the file: LinuxGSM makes a new file on every start
       - ${LOG_DIR:?set it in .env}:/logs:ro
