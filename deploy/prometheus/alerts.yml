@@ -29,3 +29,20 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "The world of {{ $labels.server }} was not saved for more than 2 hours"
+      # --bepinex only, nothing to do on a vanilla server
+      - alert: ValheimModsNotLoaded
+        # BepInEx did not finish, or its log is older than the start of the server: the server started without mods
+        expr: >-
+          a2s_server_up{job="valheim-exporter"} == 1
+          and (valheim_mods_startup_complete == 0
+               or valheim_server_start_timestamp_seconds - valheim_mods_log_start_timestamp_seconds > 600)
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Mods did not load on {{ $labels.server }}, see BepInEx/LogOutput.log"
+      - alert: ValheimModUpdateAvailable
+        expr: valheim_mod_update_available == 1
+        for: 1h
+        labels: { severity: info }
+        annotations:
+          summary: "Thunderstore has a new version of {{ $labels.package }} for {{ $labels.server }}"

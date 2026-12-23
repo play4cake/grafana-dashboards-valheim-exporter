@@ -20,6 +20,14 @@ Environment=TZ=UTC
 # the folder and not the file: LinuxGSM makes a new file on every start
 Volume=/opt/valheim/data/log/console:/logs:ro
 Exec=--log /logs/vhserver-console.log
+# optional, see README.md: the world save and mods. Uncomment, then add "--worlds /worlds" and/or "--bepinex /bepinex" to Exec=
+#Volume=/opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
+#Volume=/opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
+# hide the configs of the mods (passwords, webhooks), the exporter needs only LogOutput.log and plugins/*/manifest.json
+#Tmpfs=/bepinex/config
+# with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never.
+# Thunderstore sees the IP of the server and the list of installed packages.
+Environment=CHECK_UPDATES=21600
 PublishPort=127.0.0.1:27001:27001
 HealthCmd=wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1' || exit 1
 HealthInterval=30s
