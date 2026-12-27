@@ -1,4 +1,4 @@
-FROM docker.io/library/python:3.13-alpine
+FROM docker.io/library/python:3.15-alpine
 # time zones: Valheim writes local time to the log
 RUN apk add --no-cache tzdata
 COPY --chmod=0755 valheim-exporter.py /usr/local/bin/valheim-exporter.py
