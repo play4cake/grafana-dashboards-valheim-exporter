@@ -97,9 +97,62 @@ curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 > 🕰️ Valheim writes local time to the log. If the server does not use UTC, set its time zone in `TZ`, for example `TZ=Europe/Berlin`.
 
 <details>
-<summary>🦭 Podman</summary>
+<summary>🦭 Podman (Quadlet)</summary>
 
 The steps are at the top of [valheim-exporter.container](deploy/quadlet/valheim-exporter.container).
+</details>
+
+<details>
+<summary>🦭 Podman compose</summary>
+
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider:
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env
+nano .env
+podman build -t valheim-exporter .
+podman compose up -d
+```
+
+On a host with SELinux (Fedora, RHEL, Rocky) add `security_opt: ["label=disable"]` to the service in `compose.override.yaml`, or the exporter can't read the log folder of the game container.
+</details>
+
+<details>
+<summary>🐳 Docker without compose</summary>
+
+```sh
+docker build -t valheim-exporter .
+docker run -d --name valheim-exporter --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -e TZ=UTC -e CHECK_UPDATES=21600 \
+  -v /opt/valheim/data/log/console:/logs:ro \
+  -p 127.0.0.1:27001:27001 \
+  --health-cmd "wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  valheim-exporter --log /logs/vhserver-console.log
+docker inspect -f '{{.State.Health.Status}}' valheim-exporter      # healthy
+```
+</details>
+
+<details>
+<summary>🦭 Podman without Quadlet</summary>
+
+```sh
+podman build -t localhost/valheim-exporter .
+podman run -d --name valheim-exporter --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --security-opt label=disable \
+  -e TZ=UTC -e CHECK_UPDATES=21600 \
+  -v /opt/valheim/data/log/console:/logs:ro \
+  -p 127.0.0.1:27001:27001 \
+  --health-cmd "wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  localhost/valheim-exporter --log /logs/vhserver-console.log
+podman healthcheck run valheim-exporter && echo healthy
+```
+
+`--restart` does not survive a reboot of the host by itself: use Quadlet for that, or enable `podman-restart.service`.
 </details>
 
 <details>
@@ -260,9 +313,62 @@ curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 > 🕰️ Valheim пишет в лог местное время. Если сервер живёт не по UTC, укажите его часовой пояс в `TZ`, например `TZ=Europe/Moscow`.
 
 <details>
-<summary>🦭 Podman</summary>
+<summary>🦭 Podman (Quadlet)</summary>
 
 Шаги описаны в начале файла [valheim-exporter.container](deploy/quadlet/valheim-exporter.container).
+</details>
+
+<details>
+<summary>🦭 Podman compose</summary>
+
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+
+```sh
+systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+cp .env.example .env
+nano .env
+podman build -t valheim-exporter .
+podman compose up -d
+```
+
+На хосте с SELinux (Fedora, RHEL, Rocky) добавьте сервису `security_opt: ["label=disable"]` в `compose.override.yaml`, иначе экспортер не прочитает папку с логом контейнера игры.
+</details>
+
+<details>
+<summary>🐳 Docker без compose</summary>
+
+```sh
+docker build -t valheim-exporter .
+docker run -d --name valheim-exporter --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -e TZ=UTC -e CHECK_UPDATES=21600 \
+  -v /opt/valheim/data/log/console:/logs:ro \
+  -p 127.0.0.1:27001:27001 \
+  --health-cmd "wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  --log-opt max-size=2m --log-opt max-file=3 \
+  valheim-exporter --log /logs/vhserver-console.log
+docker inspect -f '{{.State.Health.Status}}' valheim-exporter      # healthy
+```
+</details>
+
+<details>
+<summary>🦭 Podman без Quadlet</summary>
+
+```sh
+podman build -t localhost/valheim-exporter .
+podman run -d --name valheim-exporter --restart unless-stopped \
+  --read-only --cap-drop ALL --security-opt no-new-privileges --security-opt label=disable \
+  -e TZ=UTC -e CHECK_UPDATES=21600 \
+  -v /opt/valheim/data/log/console:/logs:ro \
+  -p 127.0.0.1:27001:27001 \
+  --health-cmd "wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1'" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
+  localhost/valheim-exporter --log /logs/vhserver-console.log
+podman healthcheck run valheim-exporter && echo healthy
+```
+
+Сам по себе `--restart` перезагрузку хоста не переживает: для этого есть Quadlet или служба `podman-restart.service`.
 </details>
 
 <details>
