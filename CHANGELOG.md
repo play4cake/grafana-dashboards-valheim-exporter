@@ -1,5 +1,9 @@
 # Changelog · История изменений
 
+## Unreleased
+
+- README: a diagram, a terminal, alert rules, screenshots of the world save and mods, one row of badges; no code changes · README: схема, терминал, правила алертов, снимки сейва мира и модов, один ряд бейджей; код не менялся.
+
 ## 1.1.0 — 2026-12-24
 
 ### 🇬🇧 English

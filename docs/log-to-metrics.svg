@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="670" viewBox="0 0 1280 670">
+<!-- Log lines from demo/make-demo.py and the patterns of valheim-exporter.py 1.1.0 -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1714"/><stop offset="0.6" stop-color="#16302a"/><stop offset="1" stop-color="#234a3c"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a30"/><stop offset="1" stop-color="#152c25"/></linearGradient>
+<linearGradient id="blk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25493c"/><stop offset="1" stop-color="#1d3a30"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#234a3c"/><stop offset="1" stop-color="#1b382f"/></linearGradient>
+<linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7be0b0"/><stop offset="1" stop-color="#2fa37a"/></linearGradient>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#7be0b0" opacity="0.12"/></pattern>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffe08a"/></marker>
+</defs>
+<rect width="1280" height="670" rx="16" fill="url(#bg)"/><rect width="1280" height="670" rx="16" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, Noto Sans, sans-serif">
+<text x="40" y="48" font-size="26" font-weight="bold" fill="#ffffff">From a log line to a panel</text>
+<rect x="40" y="58" width="120" height="3" rx="1.5" fill="url(#hdr)"/>
+<text x="40" y="84" font-size="14" fill="#8cbfa8">left: what Valheim writes to the console log · middle: the metric · right: the panel on the dashboard (example data)</text>
+<rect x="30" y="110" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="140" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">Session "Vikings and friends" registered with join code 654321</text>
+<rect x="580" y="110" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="140" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_join_code_info{join_code="654321"} 1</text>
+<rect x="1050" y="118" width="200" height="34" rx="9" fill="#0b1210" stroke="#ffb84d" stroke-opacity="0.7"/>
+<text x="1064" y="139.5" font-size="12.5" fill="#eefaf4">Join code</text>
+<path d="M532 135 L576 135" fill="none" stroke="#ffb84d" stroke-width="2.4" marker-end="url(#ao)"/>
+<path d="M1002 135 L1046 135" fill="none" stroke="#ffb84d" stroke-width="2.4" marker-end="url(#ao)"/>
+<rect x="30" y="172" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="202" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">Got character ZDOID from Ingrid : 574521388:1</text>
+<rect x="580" y="172" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="202" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_player_online{player_name="Ingrid"} 1798546713</text>
+<rect x="1050" y="180" width="200" height="34" rx="9" fill="#0b1210" stroke="#5ee6a0" stroke-opacity="0.7"/>
+<text x="1064" y="201.5" font-size="12.5" fill="#eefaf4">Who was in the game</text>
+<path d="M532 197 L576 197" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#ag)"/>
+<path d="M1002 197 L1046 197" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#ag)"/>
+<rect x="30" y="234" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="264" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">Destroying abandoned non persistent zdo … owner 467782633</text>
+<rect x="580" y="234" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="264" font-size="13" fill="#cfeadd">the player with this uid leaves the list</text>
+<rect x="1050" y="242" width="200" height="34" rx="9" fill="#0b1210" stroke="#ff6f7d" stroke-opacity="0.7"/>
+<text x="1064" y="263.5" font-size="12.5" fill="#eefaf4">Who was in the game</text>
+<path d="M532 259 L576 259" fill="none" stroke="#ff6f7d" stroke-width="2.4" marker-end="url(#ar)"/>
+<path d="M1002 259 L1046 259" fill="none" stroke="#ff6f7d" stroke-width="2.4" marker-end="url(#ar)"/>
+<rect x="30" y="296" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="326" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"> Connections 4 ZDOS:436721  sent:0 recv:0</text>
+<rect x="580" y="296" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="326" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_zdos 436721</text>
+<rect x="1050" y="304" width="200" height="34" rx="9" fill="#0b1210" stroke="#7cc4ff" stroke-opacity="0.7"/>
+<text x="1064" y="325.5" font-size="12.5" fill="#eefaf4">World objects (ZDOs)</text>
+<path d="M532 321 L576 321" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#ab)"/>
+<path d="M1002 321 L1046 321" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#ab)"/>
+<rect x="30" y="358" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="388" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">World save (5/5) done. Total time [451ms]</text>
+<rect x="580" y="358" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="388" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_world_save_duration_seconds 0.451</text>
+<rect x="1050" y="366" width="200" height="34" rx="9" fill="#0b1210" stroke="#c49bff" stroke-opacity="0.7"/>
+<text x="1064" y="387.5" font-size="12.5" fill="#eefaf4">How long a save takes</text>
+<path d="M532 383 L576 383" fill="none" stroke="#c49bff" stroke-width="2.4" marker-end="url(#ap)"/>
+<path d="M1002 383 L1046 383" fill="none" stroke="#c49bff" stroke-width="2.4" marker-end="url(#ap)"/>
+<rect x="30" y="420" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="450" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">World saved =&gt; Save number 1535</text>
+<rect x="580" y="420" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="450" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_world_save_number 1535</text>
+<rect x="1050" y="428" width="200" height="34" rx="9" fill="#0b1210" stroke="#7cc4ff" stroke-opacity="0.7"/>
+<text x="1064" y="449.5" font-size="12.5" fill="#eefaf4">Save number</text>
+<path d="M532 445 L576 445" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#ab)"/>
+<path d="M1002 445 L1046 445" fill="none" stroke="#7cc4ff" stroke-width="2.4" marker-end="url(#ab)"/>
+<rect x="30" y="482" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="512" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">Game server connected</text>
+<rect x="580" y="482" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="512" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">valheim_steam_connected 1</text>
+<rect x="1050" y="490" width="200" height="34" rx="9" fill="#0b1210" stroke="#5ee6a0" stroke-opacity="0.7"/>
+<text x="1064" y="511.5" font-size="12.5" fill="#eefaf4">Steam</text>
+<path d="M532 507 L576 507" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#ag)"/>
+<path d="M1002 507 L1046 507" fill="none" stroke="#5ee6a0" stroke-width="2.4" marker-end="url(#ag)"/>
+<rect x="30" y="544" width="500" height="50" rx="9" fill="#0b1210" stroke="#356653"/>
+<text x="46" y="574" font-size="12.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">Net scene destroyed</text>
+<rect x="580" y="544" width="420" height="50" rx="9" fill="url(#blk)" stroke="#356653"/>
+<text x="594" y="574" font-size="12" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffe08a">a2s_server_up 0</text>
+<rect x="1050" y="552" width="200" height="34" rx="9" fill="#0b1210" stroke="#ff6f7d" stroke-opacity="0.7"/>
+<text x="1064" y="573.5" font-size="12.5" fill="#eefaf4">Status</text>
+<path d="M532 569 L576 569" fill="none" stroke="#ff6f7d" stroke-width="2.4" marker-end="url(#ar)"/>
+<path d="M1002 569 L1046 569" fill="none" stroke="#ff6f7d" stroke-width="2.4" marker-end="url(#ar)"/>
+<text x="40" y="628" font-size="13" fill="#8cbfa8">Every line starts with a local time without a time zone: that is why the exporter needs TZ. Color codes (ESC[37m) are removed first.</text>
+</g>
+</svg>

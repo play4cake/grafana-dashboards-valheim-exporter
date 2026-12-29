@@ -3,13 +3,14 @@
 <p align="center"><a href="#english">🇬🇧 English</a> · <a href="#russian">🇷🇺 Русский</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Grafana-dashboard-F46800?logo=grafana&logoColor=white" alt="Grafana">
-  <img src="https://img.shields.io/badge/Prometheus-exporter-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Valheim-crossplay-2fa37a?logo=steam&logoColor=white" alt="Valheim">
-  <img src="https://img.shields.io/badge/LinuxGSM-log-4b5563?logo=linux&logoColor=white" alt="LinuxGSM">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Podman-ready-892CA0?logo=podman&logoColor=white" alt="Podman">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT">
+  <a href="https://github.com/play4cake/grafana-dashboards-valheim-exporter/releases"><img src="https://img.shields.io/github/v/tag/play4cake/grafana-dashboards-valheim-exporter?label=release&amp;style=flat-square&amp;color=7cc4ff&amp;labelColor=231b4a" alt="Release"></a>
+  <a href="https://github.com/play4cake/grafana-dashboards-valheim-exporter/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/play4cake/grafana-dashboards-valheim-exporter/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=231b4a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/play4cake/grafana-dashboards-valheim-exporter?style=flat-square&amp;color=a99be0&amp;labelColor=231b4a" alt="License: MIT"></a>
+  <img src="docs/badges/grafana.svg" alt="Grafana dashboard">
+  <img src="docs/badges/prometheus.svg" alt="Prometheus exporter">
+  <img src="docs/badges/valheim.svg" alt="Valheim servers with crossplay">
+  <img src="docs/badges/container-image.svg" alt="Docker and Podman">
+  <img src="docs/badges/python.svg" alt="Python 3.9+, standard library only">
 </p>
 
 <a id="contents"></a>
@@ -60,6 +61,13 @@ There are two parts: a small exporter for Prometheus and a ready Grafana dashboa
 
 The main metrics have the same names as in a2s-exporter (`a2s_server_up`, `a2s_server_players`), so alerts for your other game servers work here too.
 
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: the console log, the optional world save and BepInEx folder, the exporter, Prometheus, the Grafana dashboard, alert rules" width="100%"></p>
+
+<details>
+<summary>📜 Which log line becomes which panel</summary>
+<p align="center"><img src="docs/log-to-metrics.png" alt="Eight lines of the console log, the metric made from each one and the panel on the dashboard" width="100%"></p>
+</details>
+
 <a id="en-demo"></a>
 ## 👀 Try the demo
 
@@ -93,6 +101,8 @@ curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 ```
 
 `a2s_server_up 1` means the server is alive. The server writes to the log every 10 minutes, so after the first start it can take a moment.
+
+<p align="center"><img src="docs/terminal-exporter.svg" alt="Animated terminal: start with docker compose, the log of the exporter, the metrics of the server and players, healthy" width="90%"><br><sub>Example data from the demo. A still frame: <a href="docs/terminal-exporter.png">terminal-exporter.png</a></sub></p>
 
 > 🕰️ Valheim writes local time to the log. If the server does not use UTC, set its time zone in `TZ`, for example `TZ=Europe/Berlin`.
 
@@ -183,6 +193,8 @@ networks:
 
 Ready alerts are in [alerts.yml](deploy/prometheus/alerts.yml): the server is down, the world is not saved, the log is not readable. For a modded server also: the mods did not load, a mod has a new version.
 
+<p align="center"><img src="docs/alert-rules.png" alt="Table of six alert rules: name, when it fires, how long it waits, severity" width="95%"></p>
+
 <a id="en-dashboard"></a>
 ## 📊 3. Import the dashboard
 
@@ -210,6 +222,13 @@ services:
 ```
 
 Keep only the lines you need. With Podman, the same lines are in [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). The panels are in the **World** row and in the folded **Mods (BepInEx)** row.
+
+<p align="center"><img src="docs/dashboard-save-en.png" alt="Dashboard: seven bosses with their status, day of the world, size of the save" width="100%"><br><sub>World row with <code>--worlds</code> (demo, invented data)</sub></p>
+
+<details>
+<summary>🧩 The Mods (BepInEx) row</summary>
+<p align="center"><img src="docs/dashboard-mods-en.png" alt="Dashboard: loaded plugins, packages, server FPS, frame time, full send queue by player, errors in the log" width="100%"><br><sub>Row opened, with <code>--bepinex</code>. The demo has two invented mods and does not ask Thunderstore</sub></p>
+</details>
 
 > 🔑 The exporter needs only `LogOutput.log` and `plugins/*/manifest.json`, but the folder has `config/` too, and configs of mods can have passwords and Discord webhooks. The `tmpfs` line puts an empty folder over it, so the exporter can't read them. Mount the folder, not `LogOutput.log` alone: BepInEx makes a new file on every start, and a mounted file would stay the old one.
 
@@ -276,6 +295,13 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-val
 
 Основные метрики называются так же, как в a2s-exporter (`a2s_server_up`, `a2s_server_players`), поэтому алерты для других игровых серверов подойдут и сюда.
 
+<p align="center"><img src="docs/how-it-works.png" alt="Как работает: консольный лог, необязательные сейв мира и папка BepInEx, экспортер, Prometheus, дашборд Grafana, правила алертов" width="100%"><br><sub>Схема (подписи на английском)</sub></p>
+
+<details>
+<summary>📜 Какая строка лога попадает на какую панель</summary>
+<p align="center"><img src="docs/log-to-metrics.png" alt="Восемь строк консольного лога, метрика из каждой и панель на дашборде" width="100%"></p>
+</details>
+
 <a id="ru-demo"></a>
 ## 👀 Посмотреть демо
 
@@ -309,6 +335,8 @@ curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 ```
 
 `a2s_server_up 1` значит, что сервер жив. Сервер пишет в лог раз в 10 минут, поэтому после первого запуска иногда надо немного подождать.
+
+<p align="center"><img src="docs/terminal-exporter.svg" alt="Анимированный терминал: запуск через docker compose, лог экспортера, метрики сервера и игроков, healthy" width="90%"><br><sub>Данные из демо, вымышленные. Статичный кадр: <a href="docs/terminal-exporter.png">terminal-exporter.png</a></sub></p>
 
 > 🕰️ Valheim пишет в лог местное время. Если сервер живёт не по UTC, укажите его часовой пояс в `TZ`, например `TZ=Europe/Moscow`.
 
@@ -399,6 +427,8 @@ networks:
 
 Готовые алерты лежат в [alerts.yml](deploy/prometheus/alerts.yml): сервер упал, мир не сохраняется, лог не читается. Для сервера с модами ещё: моды не загрузились, у мода вышла новая версия.
 
+<p align="center"><img src="docs/alert-rules.png" alt="Таблица шести правил: имя, когда срабатывает, сколько ждёт, важность" width="95%"></p>
+
 <a id="ru-dashboard"></a>
 ## 📊 3. Импортировать дашборд
 
@@ -426,6 +456,13 @@ services:
 ```
 
 Оставьте только нужные строки. Для Podman те же строки есть в [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). Панели — в ряду **Мир** и в свёрнутом ряду **Моды (BepInEx)**.
+
+<p align="center"><img src="docs/dashboard-save-ru.png" alt="Дашборд: семь боссов и их статус, день мира, размер сейва" width="100%"><br><sub>Ряд «Мир» с <code>--worlds</code> (демо, данные вымышленные)</sub></p>
+
+<details>
+<summary>🧩 Ряд «Моды (BepInEx)»</summary>
+<p align="center"><img src="docs/dashboard-mods-ru.png" alt="Дашборд: загруженные плагины, пакеты, FPS сервера, время кадра, забитая очередь отправки по игрокам, ошибки в логе" width="100%"><br><sub>Ряд развёрнут, с <code>--bepinex</code>. В демо два выдуманных мода, Thunderstore оно не спрашивает</sub></p>
+</details>
 
 > 🔑 Экспортеру нужны только `LogOutput.log` и `plugins/*/manifest.json`, но в папке есть и `config/`, а в конфигах модов бывают пароли и Discord-вебхуки. Строка `tmpfs` кладёт поверх неё пустую папку, и экспортер их не видит. Подключайте папку, а не один `LogOutput.log`: BepInEx при каждом старте создаёт новый файл, а подключённый файл так и останется старым.
 
