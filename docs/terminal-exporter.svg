@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="531" viewBox="0 0 1000 531">
+<!-- Animated terminal: output of valheim-exporter 1.1.0 on the data of demo/make-demo.py; cycle 16 s, reduced motion = everything at once -->
+<style>.s{animation-duration:16s;animation-timing-function:steps(1,end);animation-iteration-count:infinite;animation-fill-mode:both}.s0{animation-name:k0}.s1{animation-name:k1}.s2{animation-name:k2}.s3{animation-name:k3}.s4{animation-name:k4}.s5{animation-name:k5}.s6{animation-name:k6}.s7{animation-name:k7}.s8{animation-name:k8}@keyframes k0{0%{opacity:0}2%{opacity:1}97%{opacity:0}}@keyframes k1{0%{opacity:0}12%{opacity:1}97%{opacity:0}}@keyframes k2{0%{opacity:0}22%{opacity:1}97%{opacity:0}}@keyframes k3{0%{opacity:0}31%{opacity:1}97%{opacity:0}}@keyframes k4{0%{opacity:0}41%{opacity:1}97%{opacity:0}}@keyframes k5{0%{opacity:0}51%{opacity:1}97%{opacity:0}}@keyframes k6{0%{opacity:0}60%{opacity:1}97%{opacity:0}}@keyframes k7{0%{opacity:0}70%{opacity:1}97%{opacity:0}}@keyframes k8{0%{opacity:0}80%{opacity:1}97%{opacity:0}}@media (prefers-reduced-motion:reduce){.s{animation:none!important;opacity:1!important}}</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1714"/><stop offset="0.6" stop-color="#16302a"/><stop offset="1" stop-color="#234a3c"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a30"/><stop offset="1" stop-color="#152c25"/></linearGradient>
+<linearGradient id="blk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25493c"/><stop offset="1" stop-color="#1d3a30"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#234a3c"/><stop offset="1" stop-color="#1b382f"/></linearGradient>
+<linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7be0b0"/><stop offset="1" stop-color="#2fa37a"/></linearGradient>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#7be0b0" opacity="0.12"/></pattern>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffe08a"/></marker>
+</defs>
+<rect width="1000" height="531" rx="16" fill="url(#bg)"/><rect width="1000" height="531" rx="16" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, Noto Sans, sans-serif">
+<rect x="12" y="12" width="976" height="507" rx="12" fill="#0b1210" stroke="#356653" filter="url(#sh)"/>
+<path d="M12 24 A12 12 0 0 1 24 12 H976 A12 12 0 0 1 988 24 V46 H12 Z" fill="url(#bar)"/><circle cx="34" cy="29" r="6" fill="#ff6f7d"/><circle cx="54" cy="29" r="6" fill="#ffb84d"/><circle cx="74" cy="29" r="6" fill="#5ee6a0"/>
+<text x="500.0" y="34" font-size="13" text-anchor="middle" fill="#cfeadd">game-server — start the exporter and look at the metrics</text>
+<g class="s s0">
+<text x="26" y="74" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> cp .env.example .env &amp;&amp; nano .env   <tspan fill="#8cbfa8"># LOG_DIR and TZ</tspan></text>
+<text x="26" y="93" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> docker compose up -d --build</text>
+</g>
+<g class="s s1">
+<text x="26" y="112" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0"> ✔</tspan> Container valheim-exporter  <tspan fill="#5ee6a0">Started</tspan></text>
+</g>
+<g class="s s2">
+<text x="26" y="141" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> docker logs valheim-exporter</text>
+<text x="26" y="160" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim-exporter 1.1.0: /logs/vhserver-console.log -&gt; :27001/metrics</text>
+</g>
+<g class="s s3">
+<text x="26" y="189" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> curl -s http://127.0.0.1:27001/metrics | grep '^a2s_server'</text>
+</g>
+<g class="s s4">
+<text x="26" y="208" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">a2s_server_up <tspan fill="#5ee6a0">1</tspan></text>
+<text x="26" y="227" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">a2s_server_players <tspan fill="#7cc4ff">4</tspan></text>
+<text x="26" y="246" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">a2s_server_max_players 10</text>
+<text x="26" y="265" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">a2s_server_info{server_name=<tspan fill="#ffe08a">"Vikings and friends"</tspan>,map=<tspan fill="#ffe08a">"Midgard"</tspan>,game="Valheim",version="l-1.0.0"} 1</text>
+</g>
+<g class="s s5">
+<text x="26" y="294" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> curl -s http://127.0.0.1:27001/metrics | grep -E '^valheim_(player_online|world_save_|steam|join_code)'</text>
+</g>
+<g class="s s6">
+<text x="26" y="313" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_player_online{player_name=<tspan fill="#ffe08a">"Ingrid"</tspan>} 1798546713   <tspan fill="#8cbfa8"># the value is the join time</tspan></text>
+<text x="26" y="332" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_player_online{player_name=<tspan fill="#ffe08a">"Freya"</tspan>} 1798547233</text>
+<text x="26" y="351" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_player_online{player_name=<tspan fill="#ffe08a">"Astrid"</tspan>} 1798547604</text>
+<text x="26" y="370" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_player_online{player_name=<tspan fill="#ffe08a">"Sigrid"</tspan>} 1798551405</text>
+<text x="26" y="389" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_world_save_number <tspan fill="#7cc4ff">1535</tspan></text>
+<text x="26" y="408" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_world_save_duration_seconds <tspan fill="#7cc4ff">0.451</tspan></text>
+<text x="26" y="427" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_steam_connected <tspan fill="#5ee6a0">1</tspan></text>
+<text x="26" y="446" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4">valheim_join_code_info{join_code=<tspan fill="#ffb84d">"654321"</tspan>} 1</text>
+</g>
+<g class="s s7">
+<text x="26" y="475" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">$</tspan> docker inspect -f '{{.State.Health.Status}}' valheim-exporter</text>
+</g>
+<g class="s s8">
+<text x="26" y="494" font-size="13" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#eefaf4"><tspan fill="#5ee6a0">healthy</tspan></text>
+</g>
+</g>
+</svg>

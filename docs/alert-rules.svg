@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="516" viewBox="0 0 1180 516">
+<!-- Rules from deploy/prometheus/alerts.yml -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1714"/><stop offset="0.6" stop-color="#16302a"/><stop offset="1" stop-color="#234a3c"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a30"/><stop offset="1" stop-color="#152c25"/></linearGradient>
+<linearGradient id="blk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25493c"/><stop offset="1" stop-color="#1d3a30"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#234a3c"/><stop offset="1" stop-color="#1b382f"/></linearGradient>
+<linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7be0b0"/><stop offset="1" stop-color="#2fa37a"/></linearGradient>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.2" fill="#7be0b0" opacity="0.12"/></pattern>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#5ee6a0"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6f7d"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffb84d"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#7cc4ff"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#c49bff"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffe08a"/></marker>
+</defs>
+<rect width="1180" height="516" rx="16" fill="url(#bg)"/><rect width="1180" height="516" rx="16" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, Noto Sans, sans-serif">
+<text x="40" y="48" font-size="26" font-weight="bold" fill="#ffffff">Ready alert rules</text>
+<rect x="40" y="58" width="120" height="3" rx="1.5" fill="url(#hdr)"/>
+<text x="40" y="84" font-size="14" fill="#8cbfa8">deploy/prometheus/alerts.yml — add the file to rule_files, your Alertmanager or Grafana sends the message</text>
+<rect x="30" y="104" width="1120" height="356" rx="13" fill="url(#card)" stroke="#7be0b0" stroke-opacity="0.8" filter="url(#sh)"/>
+<text x="52" y="131" font-size="12.5" font-weight="bold" fill="#8cbfa8">alert</text>
+<text x="370" y="131" font-size="12.5" font-weight="bold" fill="#8cbfa8">when it fires</text>
+<text x="886" y="131" font-size="12.5" font-weight="bold" fill="#8cbfa8">wait</text>
+<text x="1010" y="131" font-size="12.5" font-weight="bold" fill="#8cbfa8">severity</text>
+<path d="M44 148 H1136" stroke="#356653"/>
+<text x="52" y="179" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimServerDown</text>
+<text x="370" y="179" font-size="13.5" fill="#cfeadd">no fresh lines in the log, or the server was stopped</text>
+<text x="886" y="179" font-size="13.5" fill="#cfeadd">5 min</text>
+<rect x="1000" y="160" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#ff6f7d" stroke-opacity="0.7"/>
+<text x="1014" y="178.5" font-size="12.5" fill="#eefaf4">critical</text>
+<path d="M44 200 H1136" stroke="#356653"/>
+<text x="52" y="231" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimWorldNotSaved</text>
+<text x="370" y="231" font-size="13.5" fill="#cfeadd">the server works, but the last save is older than 2 hours</text>
+<text x="886" y="231" font-size="13.5" fill="#cfeadd">5 min</text>
+<rect x="1000" y="212" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#ffb84d" stroke-opacity="0.7"/>
+<text x="1014" y="230.5" font-size="12.5" fill="#eefaf4">warning</text>
+<path d="M44 252 H1136" stroke="#356653"/>
+<text x="52" y="283" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimLogNotReadable</text>
+<text x="370" y="283" font-size="13.5" fill="#cfeadd">the exporter can't read the console log</text>
+<text x="886" y="283" font-size="13.5" fill="#cfeadd">5 min</text>
+<rect x="1000" y="264" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#ffb84d" stroke-opacity="0.7"/>
+<text x="1014" y="282.5" font-size="12.5" fill="#eefaf4">warning</text>
+<path d="M44 304 H1136" stroke="#356653"/>
+<text x="52" y="335" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimExporterDown</text>
+<text x="370" y="335" font-size="13.5" fill="#cfeadd">Prometheus gets no answer from the exporter</text>
+<text x="886" y="335" font-size="13.5" fill="#cfeadd">5 min</text>
+<rect x="1000" y="316" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#ffb84d" stroke-opacity="0.7"/>
+<text x="1014" y="334.5" font-size="12.5" fill="#eefaf4">warning</text>
+<path d="M44 356 H1136" stroke="#356653"/>
+<text x="52" y="387" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimModsNotLoaded</text>
+<text x="370" y="387" font-size="13.5" fill="#cfeadd">BepInEx did not finish, or the server started without it</text>
+<text x="886" y="387" font-size="13.5" fill="#cfeadd">10 min</text>
+<rect x="1000" y="368" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#ffb84d" stroke-opacity="0.7"/>
+<text x="1014" y="386.5" font-size="12.5" fill="#eefaf4">warning</text>
+<path d="M44 408 H1136" stroke="#356653"/>
+<text x="52" y="439" font-size="13.5" font-family="DejaVu Sans Mono, Noto Sans Mono, monospace" xml:space="preserve" fill="#ffffff">ValheimModUpdateAvailable</text>
+<text x="370" y="439" font-size="13.5" fill="#cfeadd">Thunderstore has another version of an installed package</text>
+<text x="886" y="439" font-size="13.5" fill="#cfeadd">1 h</text>
+<rect x="1000" y="420" width="120" height="28" rx="14.0" fill="#0b1210" stroke="#7cc4ff" stroke-opacity="0.7"/>
+<text x="1014" y="438.5" font-size="12.5" fill="#eefaf4">info</text>
+<text x="40" y="488" font-size="13" fill="#8cbfa8"><tspan font-family="Noto Color Emoji, sans-serif">🧩</tspan> The last two need --bepinex: on a vanilla server they stay silent.</text>
+</g>
+</svg>
