@@ -79,7 +79,7 @@ cd grafana-dashboards-valheim-exporter
 docker compose -f demo/compose.yaml up -d --build
 ```
 
-Open <http://localhost:3000>. Is the port busy? Put `DEMO_PORT=3001` before the command. Remove everything: `docker compose -f demo/compose.yaml down -v`.
+Open <http://localhost:3000>. The English dashboard opens first, the Russian one is under **Dashboards**. Is the port busy? Put `DEMO_PORT=3001` before the command. Remove everything: `docker compose -f demo/compose.yaml down -v`.
 
 <a id="en-what-you-need"></a>
 ## 📦 What you need
@@ -95,10 +95,12 @@ No server yet? Here is one: [lgsm-valheim-dedicated-playfab-crossplay-vanila](ht
 
 ```sh
 cp .env.example .env
-nano .env                          # path to the log folder
+nano .env
 docker compose up -d --build
 curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 ```
+
+In `.env` set `LOG_DIR`, the path to the log folder.
 
 `a2s_server_up 1` means the server is alive. The server writes to the log every 10 minutes, so after the first start it can take a moment.
 
@@ -115,10 +117,21 @@ The steps are at the top of [valheim-exporter.container](deploy/quadlet/valheim-
 <details>
 <summary>🦭 Podman compose</summary>
 
-The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first. The image is built by `podman build`, so the build does not depend on the provider:
+The same `compose.yaml`. `podman compose` runs docker-compose or podman-compose, whichever is installed. With docker-compose, start the Podman socket first:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+With rootless Podman use this command instead:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Then build and start. The image is built by `podman build`, so the build does not depend on the provider:
+
+```sh
 cp .env.example .env
 nano .env
 podman build -t valheim-exporter .
@@ -142,8 +155,10 @@ docker run -d --name valheim-exporter --restart unless-stopped \
   --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
   --log-opt max-size=2m --log-opt max-file=3 \
   valheim-exporter --log /logs/vhserver-console.log
-docker inspect -f '{{.State.Health.Status}}' valheim-exporter      # healthy
+docker inspect -f '{{.State.Health.Status}}' valheim-exporter
 ```
+
+The last command prints `healthy` when the exporter can read the log.
 </details>
 
 <details>
@@ -218,10 +233,10 @@ services:
       - /opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
       - /opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
     tmpfs:
-      - /bepinex/config        # hides the configs of the mods from the exporter
+      - /bepinex/config
 ```
 
-Keep only the lines you need. With Podman, the same lines are in [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). The panels are in the **World** row and in the folded **Mods (BepInEx)** row.
+The `tmpfs` line hides the configs of the mods from the exporter. Keep only the lines you need. With Podman, the same lines are in [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). The panels are in the **World** row and in the folded **Mods (BepInEx)** row.
 
 <p align="center"><img src="docs/dashboard-save-en.png" alt="Dashboard: seven bosses with their status, day of the world, size of the save" width="100%"><br><sub>World row with <code>--worlds</code> (demo, invented data)</sub></p>
 
@@ -271,7 +286,7 @@ Found a bug? Open an [issue](https://github.com/play4cake/grafana-dashboards-val
 
 Включили кроссплей, и мониторинг перестал видеть ваш сервер **Valheim**? С кроссплеем сервер не отвечает на запросы Steam, поэтому обычные экспортеры ничего не показывают. Этот читает консольный лог.
 
-Здесь две части: небольшой экспортер для Prometheus и готовый дашборд Grafana на русском и английском. Без модов, на сервер ничего ставить не надо. Если хочется больше, он читает ещё сейв мира, а на сервере с модами — лог BepInEx.
+Здесь две части: небольшой экспортер для Prometheus и готовый дашборд Grafana на русском и английском. Без модов, на сервер ничего ставить не надо. Если хочется больше, он читает ещё сейв мира, а на сервере с модами и лог BepInEx.
 
 <p align="center"><img src="docs/dashboard-ru.png" alt="Дашборд сервера Valheim" width="100%"></p>
 
@@ -313,7 +328,7 @@ cd grafana-dashboards-valheim-exporter
 docker compose -f demo/compose.yaml up -d --build
 ```
 
-Откройте <http://localhost:3000>, русский дашборд лежит в разделе **Dashboards**. Порт занят? Поставьте перед командой `DEMO_PORT=3001`. Удалить всё: `docker compose -f demo/compose.yaml down -v`.
+Откройте <http://localhost:3000>. Сначала откроется английский дашборд, русский лежит в разделе **Dashboards**. Порт занят? Поставьте перед командой `DEMO_PORT=3001`. Удалить всё: `docker compose -f demo/compose.yaml down -v`.
 
 <a id="ru-what-you-need"></a>
 ## 📦 Что нужно
@@ -329,16 +344,18 @@ docker compose -f demo/compose.yaml up -d --build
 
 ```sh
 cp .env.example .env
-nano .env                          # путь к папке с логом
+nano .env
 docker compose up -d --build
 curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 ```
+
+В `.env` укажите `LOG_DIR`, путь к папке с логом.
 
 `a2s_server_up 1` значит, что сервер жив. Сервер пишет в лог раз в 10 минут, поэтому после первого запуска иногда надо немного подождать.
 
 <p align="center"><img src="docs/terminal-exporter.svg" alt="Анимированный терминал: запуск через docker compose, лог экспортера, метрики сервера и игроков, healthy" width="90%"><br><sub>Данные из демо, вымышленные. Статичный кадр: <a href="docs/terminal-exporter.png">terminal-exporter.png</a></sub></p>
 
-> 🕰️ Valheim пишет в лог местное время. Если сервер живёт не по UTC, укажите его часовой пояс в `TZ`, например `TZ=Europe/Moscow`.
+> 🕰️ Valheim пишет в лог местное время. Если сервер живёт не по UTC, укажите его часовой пояс в `TZ`, например `TZ=Europe/Berlin`.
 
 <details>
 <summary>🦭 Podman (Quadlet)</summary>
@@ -349,10 +366,21 @@ curl -s http://127.0.0.1:27001/metrics | grep a2s_server
 <details>
 <summary>🦭 Podman compose</summary>
 
-Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose — какой установлен. Для docker-compose сначала включите сокет Podman. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+Тот же `compose.yaml`. `podman compose` запускает docker-compose или podman-compose, смотря что установлено. Для docker-compose сначала включите сокет Podman:
 
 ```sh
-systemctl enable --now podman.socket      # rootful; rootless: systemctl --user enable --now podman.socket
+systemctl enable --now podman.socket
+```
+
+Если Podman запущен без root, вместо этого нужна такая команда:
+
+```sh
+systemctl --user enable --now podman.socket
+```
+
+Потом соберите и запустите. Образ собирает `podman build`, поэтому сборка не зависит от провайдера:
+
+```sh
 cp .env.example .env
 nano .env
 podman build -t valheim-exporter .
@@ -376,8 +404,10 @@ docker run -d --name valheim-exporter --restart unless-stopped \
   --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 15s \
   --log-opt max-size=2m --log-opt max-file=3 \
   valheim-exporter --log /logs/vhserver-console.log
-docker inspect -f '{{.State.Health.Status}}' valheim-exporter      # healthy
+docker inspect -f '{{.State.Health.Status}}' valheim-exporter
 ```
+
+Последняя команда печатает `healthy`, когда экспортер может прочитать лог.
 </details>
 
 <details>
@@ -414,7 +444,7 @@ python3 valheim-exporter.py --listen 127.0.0.1 --log /home/vhserver/log/console/
 
 Скопируйте задание из [scrape.yml](deploy/prometheus/scrape.yml) в `prometheus.yml` и перечитайте конфиг Prometheus. Метку `server` оставьте: это имя в списке на дашборде.
 
-Prometheus в Docker? Тогда `127.0.0.1` для него — это он сам. Подключите экспортер к его сети и укажите цель `valheim-exporter:27001`. Для этого создайте `compose.override.yaml` и впишите имя своей сети вместо `monitoring`:
+Prometheus в Docker? Тогда `127.0.0.1` для него означает сам контейнер Prometheus. Подключите экспортер к его сети и укажите цель `valheim-exporter:27001`. Для этого создайте `compose.override.yaml` и впишите имя своей сети вместо `monitoring`:
 
 ```yaml
 services:
@@ -439,8 +469,8 @@ Grafana → **Dashboards** → **New** → **Import** → загрузите [va
 
 Обе части выключены, пока вы не дадите экспортеру папку. Папки подключаются только на чтение, в них ничего не меняется.
 
-- `--worlds` — папка `worlds_local`. Экспортер читает только последний законченный сейв (`_main.N.db2`) и показывает день мира, побеждённых боссов и размер сейва. Подойдёт и ванильный сервер.
-- `--bepinex` — папка `BepInEx` сервера с модами. Из `LogOutput.log`: какие плагины загрузились, ошибки и исключения, когда стартовал BepInEx. Пакеты ищутся в `plugins/<Автор>-<Пакет>/manifest.json`, так их ставит r2modman. Если на сервере стоит мод [Dedicated Simulation](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Dedicated_Simulation/), по его строкам видно FPS сервера, время кадра и забитые очереди отправки по игрокам.
+- `--worlds` указывает на папку `worlds_local`. Экспортер читает только последний законченный сейв (`_main.N.db2`) и показывает день мира, побеждённых боссов и размер сейва. Подойдёт и ванильный сервер.
+- `--bepinex` указывает на папку `BepInEx` сервера с модами. Из `LogOutput.log`: какие плагины загрузились, ошибки и исключения, когда стартовал BepInEx. Пакеты ищутся в `plugins/<Автор>-<Пакет>/manifest.json`, так их ставит r2modman. Если на сервере стоит мод [Dedicated Simulation](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Dedicated_Simulation/), по его строкам видно FPS сервера, время кадра и забитые очереди отправки по игрокам.
 
 Для LinuxGSM в Docker впишите это в `compose.override.yaml` (рядом с сетью из шага 2, если она есть):
 
@@ -452,10 +482,10 @@ services:
       - /opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
       - /opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
     tmpfs:
-      - /bepinex/config        # прячет конфиги модов от экспортера
+      - /bepinex/config
 ```
 
-Оставьте только нужные строки. Для Podman те же строки есть в [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). Панели — в ряду **Мир** и в свёрнутом ряду **Моды (BepInEx)**.
+Строка `tmpfs` прячет конфиги модов от экспортера. Оставьте только нужные строки. Для Podman те же строки есть в [valheim-exporter.container](deploy/quadlet/valheim-exporter.container). Панели находятся в ряду **Мир** и в свёрнутом ряду **Моды (BepInEx)**.
 
 <p align="center"><img src="docs/dashboard-save-ru.png" alt="Дашборд: семь боссов и их статус, день мира, размер сейва" width="100%"><br><sub>Ряд «Мир» с <code>--worlds</code> (демо, данные вымышленные)</sub></p>
 
@@ -481,7 +511,7 @@ services:
 ## ❓ Если что-то не так
 
 - 🕰️ **OFFLINE, а люди играют. Или ONLINE ещё долго после падения.** Проверьте `TZ`: с неверным часовым поясом строки кажутся слишком старыми или слишком новыми.
-- ⏳ **Сервер упал, а статус ONLINE.** После обычной остановки статус меняется сразу. После падения — до 15 минут, потому что сервер пишет в лог раз в 10 минут. Меняется ключом `--stale`.
+- ⏳ **Сервер упал, а статус ONLINE.** После обычной остановки статус меняется сразу. После падения на это уходит до 15 минут, потому что сервер пишет в лог раз в 10 минут. Меняется ключом `--stale`.
 - 📄 **OFFLINE с самого начала, контейнер unhealthy.** Экспортер не может прочитать лог, причина видна в `docker logs valheim-exporter`. Лог должен быть открыт на чтение всем, а подключать надо папку, а не файл.
 - 📭 **Список серверов пуст.** У цели в Prometheus нет метки `server`.
 - 🗓️ **«нужен --worlds» в ряду «Мир».** У экспортера нет `--worlds` или папка пуста. День и боссы появятся после следующего сохранения мира, оно бывает раз в 30 минут.
