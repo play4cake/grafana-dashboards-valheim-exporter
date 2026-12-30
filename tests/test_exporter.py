@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""python3 -m unittest discover -s tests"""
+"""EN: Run: python3 -m unittest discover -s tests
+RU: Запуск: python3 -m unittest discover -s tests
+"""
 import importlib.util
 import json
 import os
@@ -108,7 +110,8 @@ class Case(unittest.TestCase):
                 return False
 
             with open(path, "wb") as f:
-                # the last letter is cut in half, the rest comes later
+                # EN: the last letter is cut in half, the rest comes later
+                # RU: последняя буква разрезана пополам, остальное придёт позже
                 f.write("\n".join(map(line, START)).encode() + b"\n" + line("Got character ZDOID from Фр").encode()[:-1])
             threading.Thread(target=vx.follow, args=(path, self.state, 0.01), daemon=True).start()
             self.assertTrue(wait(lambda: self.state.running))
@@ -124,7 +127,8 @@ class Case(unittest.TestCase):
 
 
     def test_color_code_at_the_start(self):
-        # some console lines start with ESC[37m, "Game server connected" was lost because of it
+        # EN: some console lines start with ESC[37m, "Game server connected" was lost because of it
+        # RU: некоторые строки консоли начинаются с ESC[37m, из-за этого терялась строка «Game server connected»
         self.state.feed("\x1b[37m" + line(START[0]))
         self.state.feed("\x1b[37m" + line("Game server connected") + "\x1b[0m")
         self.feed(*START[2:])
@@ -134,14 +138,16 @@ class Case(unittest.TestCase):
 
 
 def db2(path, nettime, keys, zones=3, ver=42):
-    """A small world file in the format of the game: header, then a gzip block with zones and global keys."""
+    """EN: A small world file in the format of the game: header, then a gzip block with zones and global keys.
+    RU: Маленький файл мира в формате игры: заголовок, затем блок gzip с зонами и глобальными ключами.
+    """
     import gzip
     import struct
     body = struct.pack("<i", zones) + b"\0\0\0\0" * zones + struct.pack("<i", 0) + struct.pack("<i", len(keys))
     for k in keys:
         b = k.encode()
         body += bytes([len(b)]) + b
-    body += b"\0" + struct.pack("<i", 0)                                    # the rest of the block is not read
+    body += b"\0" + struct.pack("<i", 0)   # the rest of the block is not read · остаток блока не читается
     block = gzip.compress(body)
     pathlib.Path(path).write_bytes(struct.pack("<idi", ver, nettime, len(block)) + block)
 
@@ -168,7 +174,7 @@ class World(unittest.TestCase):
     def test_day_bosses_and_size(self):
         self.save("Midgard", 41, 120 * 1800 + 900, ["defeated_eikthyr", "defeated_gdking", "activebosses 0", "nomap"])
         self.save("Midgard", 42, 121 * 1800 + 60, ["defeated_eikthyr", "defeated_gdking", "defeated_bonemass", "activebosses 0"])
-        self.save("Midgard", 43, 999 * 1800, ["defeated_fader"], ok=False)            # not finished yet
+        self.save("Midgard", 43, 999 * 1800, ["defeated_fader"], ok=False)            # not finished yet · ещё не завершено
         (self.base / "Midgard" / "00_00__0_1.chunk").write_bytes(b"x" * 1000)
         m = self.metrics(vx.Save(str(self.base), "Midgard"))
         self.assertEqual((m["valheim_world_day"], m["valheim_world_save_file_number"], m["valheim_world_bosses_defeated"]),
@@ -186,7 +192,9 @@ class World(unittest.TestCase):
         name = ["Midgard"]
         save = vx.Save(str(self.base), "", lambda: name[0])
         self.assertEqual(self.metrics(save)["valheim_world_day"], "10")
-        name[0] = ""                                    # nothing in the log yet: the newest save of any world
+        # EN: nothing in the log yet: the newest save of any world
+        # RU: в журнале ещё ничего нет: самое новое сохранение любого мира
+        name[0] = ""
         self.assertEqual(self.metrics(save)["valheim_world_day"], "50")
 
     def test_broken_file(self):
@@ -196,12 +204,14 @@ class World(unittest.TestCase):
         m = self.metrics(save)
         self.assertEqual(m["valheim_world_save_parse_errors_total"], "1")
         self.assertNotIn("valheim_world_day", m)
-        self.assertEqual(self.metrics(save)["valheim_world_save_parse_errors_total"], "1")   # the same file is not read again
+        # EN: the same file is not read again
+        # RU: тот же файл второй раз не читается
+        self.assertEqual(self.metrics(save)["valheim_world_save_parse_errors_total"], "1")
 
     def test_bad_world_time(self):
         self.save("Midgard", 8, float("nan"), ["defeated_eikthyr"])
         save = vx.Save(str(self.base), "Midgard")
-        m = self.metrics(save)                          # render() must not fail on NaN or inf
+        m = self.metrics(save)   # render() must not fail on NaN or inf · render() не должен падать на NaN или inf
         self.assertEqual(m["valheim_world_save_parse_errors_total"], "1")
         self.assertNotIn("valheim_world_day", m)
         self.save("Midgard", 9, float("inf"), [])
@@ -212,7 +222,7 @@ class World(unittest.TestCase):
         self.save("Midgard", 8, 3 * 1800, ["defeated_eikthyr"])
         path = self.base / "Midgard" / "_main.8.db2"
         with open(path, "ab") as f:
-            f.write(b"\0" * 100000)                         # the rest of a real file is not needed
+            f.write(b"\0" * 100000)   # the rest of a real file is not needed · остальное из настоящего файла не нужно
         reads = []
         real_open = open
 
@@ -241,14 +251,16 @@ class World(unittest.TestCase):
             del vx.open
         self.assertEqual((keys, size), (["defeated_eikthyr"], path.stat().st_size))
         self.assertLess(sum(reads), 1000)
-        with open(path, "r+b") as f:                         # a block length bigger than the file
+        with open(path, "r+b") as f:                         # a block length bigger than the file · длина блока больше файла
             f.write(struct.pack("<idi", 42, 1.0, 10 ** 9))
         with self.assertRaises(ValueError):
             vx.Save.parse(str(path))
 
     def test_save_removed_while_reading(self):
         (self.base / "Midgard" / "_main.9.ok").write_bytes(b"")
-        os.symlink(self.base / "Midgard" / "gone.db2", self.base / "Midgard" / "_main.9.db2")   # found, then it is gone
+        # EN: found, then it is gone
+        # RU: файл найден, а потом его уже нет
+        os.symlink(self.base / "Midgard" / "gone.db2", self.base / "Midgard" / "_main.9.db2")
         m = self.metrics(vx.Save(str(self.base), "Midgard"))
         self.assertEqual(m, {"valheim_world_save_parse_errors_total": "0"})
 
@@ -305,7 +317,8 @@ class Mod(unittest.TestCase):
                          ("49.5", "33.0", "3"))
         self.assertEqual(m['valheim_ds_net_queue_full_ratio{player="Astrid"}'], "0.025")
         self.assertEqual(m['valheim_ds_net_queue_max_kb{player="Astrid",kind="limit"}'], "256")
-        # a new start of the server: the plugins of this start only, the total counter keeps growing
+        # EN: a new start of the server: the plugins of this start only, the total counter keeps growing
+        # RU: новый запуск сервера: плагины только этого запуска, общий счётчик продолжает расти
         self.feed(BEPINEX.split("[Info   :   BepInEx] Loading [Server")[0])
         m = self.metrics()
         self.assertEqual((m["valheim_mods_loaded_plugins"], m["valheim_mods_startup_complete"], m["valheim_mods_exceptions"]),
@@ -316,9 +329,13 @@ class Mod(unittest.TestCase):
     def test_packages_and_updates(self):
         self.package("Author_1-AutoDoors", "AutoDoors", "1.2.0")
         self.package("Author_2-ServerTweaks", "ServerTweaks", "3.0.1", bom=False)
-        self.package("denikson-BepInExPack_Valheim", "BepInExPack_Valheim", "5.4.2333")    # the loader, not a plugin
-        self.package("Bad-Name-1.0", "Bad", "1.0")                                       # not a Thunderstore folder
-        self.package("Author_3-Other", "NotTheSame", "1.0")                              # the manifest is for another package
+        # EN: the loader, not a plugin
+        # RU: загрузчик, а не плагин
+        self.package("denikson-BepInExPack_Valheim", "BepInExPack_Valheim", "5.4.2333")
+        self.package("Bad-Name-1.0", "Bad", "1.0")   # not a Thunderstore folder · не папка Thunderstore
+        # EN: the manifest is for another package
+        # RU: манифест от другого пакета
+        self.package("Author_3-Other", "NotTheSame", "1.0")
         (self.base / "plugins" / "loose.dll").write_bytes(b"")
         self.assertEqual(self.mods.packages(), [("Author_1", "AutoDoors", "1.2.0"), ("Author_2", "ServerTweaks", "3.0.1")])
         asked = []
@@ -358,7 +375,8 @@ class Mod(unittest.TestCase):
         self.assertNotEqual(m["valheim_mod_update_check_timestamp_seconds"], "0")
 
     def test_lag_lines_only_from_the_mod(self):
-        # a chat mod could write what players say to this log: that must not become lag or new players
+        # EN: a chat mod could write what players say to this log: that must not become lag or new players
+        # RU: чат-мод может писать в этот журнал слова игроков: это не должно превращаться в лаги или новых игроков
         self.feed("[Info   :Chat Logger] Astrid: Networking Fake: send queue full in 99% of 1 send ticks, at most 1 of 1 KB queued\n"
                   "[Info   : Unity Log] 12/24/2026 10:00:05: Networking Fake2: send queue full in 99% of 1 send ticks, at most 1 of 1 KB queued\n"
                   "[Info   :Chat Logger] Performance over 5 min, 9 player(s): 1.0 FPS, frame avg 1.0 ms, median 1.0, 95% 1.0, "
@@ -389,12 +407,16 @@ class Mod(unittest.TestCase):
             self.mods.feed(net.format("Astrid (76561198000000001)"))
             self.mods.feed(net.format("Steam_76561198000000002"))
             self.assertEqual(len(self.mods.net), vx.Mods.MAX_PLAYERS)
-            self.assertNotIn("Astrid", self.mods.net)              # over the limit: not taken
-            vx.time.time = lambda: 1000.0 + vx.Mods.NET_WINDOW + 1   # 15 minutes later: old lines leave the memory
+            self.assertNotIn("Astrid", self.mods.net)              # over the limit: not taken · сверх лимита: не берётся
+            # EN: 15 minutes later: old lines leave the memory
+            # RU: 15 минут спустя: старые строки уходят из памяти
+            vx.time.time = lambda: 1000.0 + vx.Mods.NET_WINDOW + 1
             self.mods.feed(net.format("X" * 300))
             self.mods.feed(net.format("Astrid (76561198000000001)"))
             self.mods.feed(net.format("Steam_76561198000000002"))
-            self.assertEqual(sorted(self.mods.net), ["Astrid", "X" * vx.Mods.MAX_NAME])   # no Steam id in a label
+            # EN: no Steam id in a label
+            # RU: в метке нет Steam id
+            self.assertEqual(sorted(self.mods.net), ["Astrid", "X" * vx.Mods.MAX_NAME])
             self.mods.render()
             vx.time.time = lambda: 1000.0 + 3 * vx.Mods.NET_WINDOW
             self.assertNotIn("valheim_ds_net_queue_full_ratio{", self.mods.render())
@@ -418,7 +440,9 @@ class Mod(unittest.TestCase):
             vx.time.time = lambda: 5000.0
             self.assertEqual(self.mods.packages(), [])
             self.package("Author_1-AutoDoors", "AutoDoors", "1.2.0")
-            self.assertEqual(self.mods.packages(), [])               # the same minute: the folder is not read again
+            # EN: the same minute: the folder is not read again
+            # RU: та же минута: папка заново не читается
+            self.assertEqual(self.mods.packages(), [])
             vx.time.time = lambda: 5000.0 + vx.Mods.PACKAGES_TTL
             self.assertEqual(self.mods.packages(), [("Author_1", "AutoDoors", "1.2.0")])
         finally:
@@ -427,11 +451,17 @@ class Mod(unittest.TestCase):
     def test_names_and_versions_are_strict(self):
         self.assertFalse(vx.Mods.R_NAME.fullmatch("AutoDoors\n"))
         self.assertFalse(vx.Mods.R_NAME.fullmatch('Auto"Doors'))
-        self.package("Author_1-AutoDoors\n", "AutoDoors\n", "1.0.0")              # a folder name with a new line
-        self.package("Author_2-Tweaks", "Tweaks", '1.0.0"} 1\nfake_metric{a="')    # a broken version in the manifest
+        # EN: a folder name with a new line
+        # RU: имя папки с переводом строки
+        self.package("Author_1-AutoDoors\n", "AutoDoors\n", "1.0.0")
+        # EN: a broken version in the manifest
+        # RU: испорченная версия в манифесте
+        self.package("Author_2-Tweaks", "Tweaks", '1.0.0"} 1\nfake_metric{a="')
         m = self.mods.render()
         self.assertNotIn("Author_1", m)
-        self.assertIn('version="1.0.0\\"} 1 fake_metric{a=\\""', m)                 # quotes escaped, the new line is a space
+        # EN: quotes escaped, the new line is a space
+        # RU: кавычки экранированы, перевод строки стал пробелом
+        self.assertIn('version="1.0.0\\"} 1 fake_metric{a=\\""', m)
         self.assertFalse([row for row in m.splitlines() if row.startswith("fake_metric")])
         answers = iter([b'{"latest": {"version_number": "1.0.0\\"} 1\\nx"}}', b'{"latest": {"version_number": "2.0.0"}}',
                         b'{"latest": {"version_number": "2.0.0"}, "pad": "' + b"x" * (1 << 20) + b'"}'])
@@ -452,11 +482,11 @@ class Mod(unittest.TestCase):
         real_open, real_sleep = vx.urllib.request.urlopen, vx.time.sleep
         vx.urllib.request.urlopen, vx.time.sleep = (lambda req, timeout=0: Answer(next(answers))), (lambda s: None)
         try:
-            self.mods.check_updates()                                  # a version that is not like 1.2.3: not taken
+            self.mods.check_updates()   # a version that is not like 1.2.3: not taken · версия не вида 1.2.3: не берётся
             self.assertEqual((self.mods.latest, self.mods.check_errors), ({}, 1))
             self.mods.check_updates()
             self.assertEqual(self.mods.latest, {"Author_2/Tweaks": ("2.0.0", False)})
-            self.mods.check_updates()                                  # more than 1 MiB: not read
+            self.mods.check_updates()   # more than 1 MiB: not read · больше 1 МиБ: не читается
             self.assertEqual(self.mods.check_errors, 2)
         finally:
             vx.urllib.request.urlopen, vx.time.sleep = real_open, real_sleep
@@ -476,7 +506,9 @@ class Mod(unittest.TestCase):
 
 
 class Once(unittest.TestCase):
-    """The whole exporter with --once, like a user runs it."""
+    """EN: The whole exporter with --once, like a user runs it.
+    RU: Весь экспортёр с --once, как его запускает пользователь.
+    """
     def run_once(self, *args):
         out = subprocess.run([sys.executable, str(ROOT / "valheim-exporter.py"), "--once", *args],
                              capture_output=True, text=True, timeout=60, check=True).stdout
@@ -502,9 +534,13 @@ class Once(unittest.TestCase):
             (base / "BepInEx").mkdir()
             (base / "BepInEx" / "LogOutput.log").write_text(BEPINEX, encoding="utf-8")
             m = self.run_once("--log", str(base / "console.log"), "--worlds", str(base / "worlds"), "--bepinex", str(base / "BepInEx"))
-        self.assertEqual((m["valheim_world_day"], m["valheim_world_bosses_defeated"]), ("7", "1"))    # the world from the log
+        # EN: the world from the log
+        # RU: мир из журнала
+        self.assertEqual((m["valheim_world_day"], m["valheim_world_bosses_defeated"]), ("7", "1"))
         self.assertEqual((m["valheim_mods_loaded_plugins"], m["valheim_mods_log_readable"]), ("2", "1"))
-        self.assertEqual(m["valheim_mod_update_check_timestamp_seconds"], "0")                       # --once never asks
+        # EN: --once never asks
+        # RU: --once никогда не спрашивает
+        self.assertEqual(m["valheim_mod_update_check_timestamp_seconds"], "0")
 
     def test_once_with_a_save_that_is_gone(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -523,7 +559,7 @@ class Once(unittest.TestCase):
             p = subprocess.Popen([sys.executable, "-u", str(ROOT / "valheim-exporter.py"), "--log", str(log), "--listen", "127.0.0.1", "--port", "0"],
                                  stdout=subprocess.PIPE, text=True)
             self.addCleanup(p.kill)
-            self.assertIn("/metrics", p.stdout.readline())     # started
+            self.assertIn("/metrics", p.stdout.readline())     # started · запустился
             p.terminate()
             self.assertEqual(p.wait(timeout=5), 0)
             p.stdout.close()

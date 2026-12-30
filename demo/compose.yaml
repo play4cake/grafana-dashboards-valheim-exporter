@@ -1,7 +1,11 @@
-# Grafana with a week of invented data: look at the dashboards before you install anything.
-#   docker compose -f demo/compose.yaml up -d --build      then open http://localhost:3000
-#   docker compose -f demo/compose.yaml down -v            remove everything
-# Grafana here has no login and only listens on this computer. Don't use it as your real Grafana.
+# EN: Grafana with a week of invented data: look at the dashboards before you install anything.
+#     docker compose -f demo/compose.yaml up -d --build      then open http://localhost:3000
+#     docker compose -f demo/compose.yaml down -v            remove everything
+#   Grafana here has no login and only listens on this computer. Don't use it as your real Grafana.
+# RU: Grafana с неделей придуманных данных: посмотрите дашборды до того, как что-то устанавливать.
+#     docker compose -f demo/compose.yaml up -d --build      затем откройте http://localhost:3000
+#     docker compose -f demo/compose.yaml down -v            удалить всё
+#   Здесь Grafana без входа и доступна только на этом компьютере. Не используйте её как настоящую Grafana.
 
 name: valheim-exporter-demo
 
@@ -29,10 +33,12 @@ services:
     build: ..
     depends_on:
       make-demo: { condition: service_completed_successfully }
-    # the demo log does not grow, so the server must not become "offline"
+    # EN: the demo log does not grow, so the server must not become "offline"
+    # RU: журнал демо не растёт, поэтому сервер не должен стать «офлайн»
     command: ["--log", "/demo/vhserver-console.log", "--stale", "31536000", "--worlds", "/demo/worlds", "--bepinex", "/demo/BepInEx"]
     environment:
-      # the demo mods are invented, don't ask Thunderstore about them
+      # EN: the demo mods are invented, don't ask Thunderstore about them
+      # RU: моды в демо придуманные, не спрашивать о них Thunderstore
       CHECK_UPDATES: "0"
     volumes:
       - demo:/demo:ro

@@ -1,44 +1,84 @@
 #!/usr/bin/env python3
-"""valheim-exporter: metrics of a Valheim server for Prometheus, taken from its console log.
+"""EN: valheim-exporter: metrics of a Valheim server for Prometheus, taken from its console log.
 
-With crossplay on (-crossplay) the server works through PlayFab and does not answer Steam queries (A2S),
-so the usual query exporters show nothing. The console log still has everything:
+   With crossplay on (-crossplay) the server works through PlayFab and does not answer Steam queries (A2S),
+   so the usual query exporters show nothing. The console log still has everything:
 
-  Session "<name>" registered with join code N           the server is up, join code
-  Session ... is active with N player(s)                 the server is alive
-   Connections N ZDOS:N  sent:N recv:N                   every 10 minutes: connections and world objects
-  Got character ZDOID from <nick> : <uid>:<n>            the player is in the world (0:0 = died, not a new player)
-  Destroying abandoned non persistent zdo ... owner <uid>   the player with this uid left
-  Player joined server / Player connection lost          join and leave counters
-  World save (5/5) done. Total time [Nms]; => Save number N; World auto backup saved
-  Game server connected / disconnected                   link with Steam
-  Sending disconnect msg / Net scene destroyed           the server was stopped
+     Session "<name>" registered with join code N           the server is up, join code
+     Session ... is active with N player(s)                 the server is alive
+      Connections N ZDOS:N  sent:N recv:N                   every 10 minutes: connections and world objects
+     Got character ZDOID from <nick> : <uid>:<n>            the player is in the world (0:0 = died, not a new player)
+     Destroying abandoned non persistent zdo ... owner <uid>   the player with this uid left
+     Player joined server / Player connection lost          join and leave counters
+     World save (5/5) done. Total time [Nms]; => Save number N; World auto backup saved
+     Game server connected / disconnected                   link with Steam
+     Sending disconnect msg / Net scene destroyed           the server was stopped
 
-Some lines start with a color code (ESC[37m), it is removed before the line is read.
+   Some lines start with a color code (ESC[37m), it is removed before the line is read.
 
-The main metrics have the same names as in a2s-exporter (a2s_server_up, a2s_server_players, ...),
-so dashboards and alerts for other game servers work with Valheim too.
+   The main metrics have the same names as in a2s-exporter (a2s_server_up, a2s_server_players, ...),
+   so dashboards and alerts for other game servers work with Valheim too.
 
-LinuxGSM starts a new log on every start of the server. Then the session starts from zero,
-the counters (_total) keep growing.
+   LinuxGSM starts a new log on every start of the server. Then the session starts from zero,
+   the counters (_total) keep growing.
 
-Valheim writes local time without a time zone. Set TZ to the time zone of the game server
-if it is not UTC.
+   Valheim writes local time without a time zone. Set TZ to the time zone of the game server
+   if it is not UTC.
 
-Optional, both are off by default and only read files:
+   Optional, both are off by default and only read files:
 
-  --worlds DIR    the worlds_local folder: day of the world, defeated bosses, size of the save.
-                  Only the last finished save is read (<world>/_main.N.db2 next to _main.N.ok).
-  --bepinex DIR   the BepInEx folder of a modded server: loaded plugins, errors, start time of BepInEx
-                  (LogOutput.log), installed Thunderstore packages (plugins/<Author>-<Package>/manifest.json),
-                  and the lines of the Dedicated Simulation mod: server FPS, frame time, full send queues.
-                  Every --check-updates seconds (env CHECK_UPDATES, default 6 hours, 0 = off) the exporter asks
-                  thunderstore.io for the latest version of each installed package. Nothing is updated, it is a signal.
+     --worlds DIR    the worlds_local folder: day of the world, defeated bosses, size of the save.
+                     Only the last finished save is read (<world>/_main.N.db2 next to _main.N.ok).
+     --bepinex DIR   the BepInEx folder of a modded server: loaded plugins, errors, start time of BepInEx
+                     (LogOutput.log), installed Thunderstore packages (plugins/<Author>-<Package>/manifest.json),
+                     and the lines of the Dedicated Simulation mod: server FPS, frame time, full send queues.
+                     Every --check-updates seconds (env CHECK_UPDATES, default 6 hours, 0 = off) the exporter asks
+                     thunderstore.io for the latest version of each installed package. Nothing is updated, it is a signal.
 
-Run:
-  valheim-exporter.py --log /logs/vhserver-console.log
-  valheim-exporter.py --log ... --worlds /worlds --bepinex /bepinex
-  valheim-exporter.py --log ... --once                   print the metrics and exit (never asks Thunderstore)
+   Run:
+     valheim-exporter.py --log /logs/vhserver-console.log
+     valheim-exporter.py --log ... --worlds /worlds --bepinex /bepinex
+     valheim-exporter.py --log ... --once                   print the metrics and exit (never asks Thunderstore)
+RU: valheim-exporter: метрики сервера Valheim для Prometheus из журнала его консоли.
+
+   С кроссплеем (-crossplay) сервер работает через PlayFab и не отвечает на запросы Steam (A2S),
+   поэтому обычные экспортёры ничего не показывают. В журнале консоли всё это есть:
+
+     Session "<name>" registered with join code N           сервер работает, код подключения
+     Session ... is active with N player(s)                 сервер жив
+      Connections N ZDOS:N  sent:N recv:N                   каждые 10 минут: подключения и объекты мира
+     Got character ZDOID from <nick> : <uid>:<n>            игрок в мире (0:0 = умер, а не новый игрок)
+     Destroying abandoned non persistent zdo ... owner <uid>   игрок с этим uid вышел
+     Player joined server / Player connection lost          счётчики входов и выходов
+     World save (5/5) done. Total time [Nms]; => Save number N; World auto backup saved
+     Game server connected / disconnected                   связь со Steam
+     Sending disconnect msg / Net scene destroyed           сервер остановлен
+
+   Некоторые строки начинаются с кода цвета (ESC[37m), он убирается до разбора строки.
+
+   Основные метрики называются так же, как в a2s-exporter (a2s_server_up, a2s_server_players, ...),
+   поэтому дашборды и алерты для других игровых серверов работают и с Valheim.
+
+   LinuxGSM начинает новый журнал при каждом запуске сервера. Тогда сессия считается с нуля,
+   а счётчики (_total) продолжают расти.
+
+   Valheim пишет местное время без часового пояса. Задайте в TZ часовой пояс игрового сервера,
+   если это не UTC.
+
+   Необязательное, оба пункта по умолчанию выключены и только читают файлы:
+
+     --worlds DIR    папка worlds_local: день мира, побеждённые боссы, размер сохранения.
+                     Читается только последнее завершённое сохранение (<world>/_main.N.db2 рядом с _main.N.ok).
+     --bepinex DIR   папка BepInEx сервера с модами: загруженные плагины, ошибки, время запуска BepInEx
+                     (LogOutput.log), установленные пакеты Thunderstore (plugins/<Author>-<Package>/manifest.json)
+                     и строки мода Dedicated Simulation: FPS сервера, время кадра, полные очереди отправки.
+                     Каждые --check-updates секунд (env CHECK_UPDATES, по умолчанию 6 часов, 0 = выключено) экспортёр
+                     спрашивает у thunderstore.io последнюю версию каждого пакета. Ничего не обновляется, это сигнал.
+
+   Запуск:
+     valheim-exporter.py --log /logs/vhserver-console.log
+     valheim-exporter.py --log ... --worlds /worlds --bepinex /bepinex
+     valheim-exporter.py --log ... --once                   вывести метрики и выйти (Thunderstore не спрашивается)
 """
 import argparse, collections, glob, http.server, json, math, os, re, signal, struct, sys, threading, time, urllib.request, zlib
 from datetime import datetime
@@ -46,7 +86,9 @@ from datetime import datetime
 VERSION = "1.1.0"
 
 TS = re.compile(r"^(\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d):(\d\d): (.*)$")
-ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")       # color codes: without this "Game server connected" was lost
+# EN: color codes: without this "Game server connected" was lost
+# RU: коды цвета: без этого терялась строка «Game server connected»
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 R_SESSION_REG = re.compile(r'^Session "(.*)" registered with join code (\d+)')
 R_SESSION_ACT = re.compile(r'^Session "(.*)" with join code (\d*) and IP \S+ is active with (\d+) player')
 R_CONN = re.compile(r"^\s*Connections (\d+) ZDOS:(\d+)")
@@ -69,7 +111,8 @@ def esc(v):
 
 
 def metric(L, name, help_, rows, typ="gauge"):
-    # rows: [(labels or "", value)]
+    # EN: rows: [(labels or "", value)]
+    # RU: строки: [(метки или "", значение)]
     L.append(f"# HELP {name} {help_}")
     L.append(f"# TYPE {name} {typ}")
     for lab, v in rows:
@@ -85,19 +128,23 @@ class State:
         self.saves = 0
         self.lines = 0
         self.resets = 0
-        self.last_seen = {}          # nickname -> last time the player entered the world
+        # EN: nickname -> last time the player entered the world
+        # RU: ник -> когда игрок последний раз вошёл в мир
+        self.last_seen = {}
         self.reset_session()
 
     def reset_session(self):
-        self.running = False         # the session is registered and not stopped
-        self.last_alive = 0.0        # time of the last line that shows the server is alive
+        self.running = False         # the session is registered and not stopped · сессия зарегистрирована и не остановлена
+        # EN: time of the last line that shows the server is alive
+        # RU: время последней строки, по которой видно, что сервер жив
+        self.last_alive = 0.0
         self.server_name = ""
         self.world = ""
         self.version = ""
         self.join_code = ""
         self.connections = 0
         self.zdos = 0
-        self.online = {}             # uid -> (nickname, join time)
+        self.online = {}             # uid -> (nickname, join time) · uid -> (ник, время входа)
         self.save_number = 0
         self.save_ms = 0
         self.save_ts = 0.0
@@ -118,7 +165,9 @@ class State:
         try:
             when = datetime(int(y), int(mo), int(d), int(hh), int(mi), int(ss))
             t = when.timestamp()
-            if t < self.last_line:                   # clocks went back in autumn: this is the second 02:30, not the first
+            # EN: clocks went back in autumn: this is the second 02:30, not the first
+            # RU: осенью часы перевели назад: это второе 02:30, а не первое
+            if t < self.last_line:
                 t = when.replace(fold=1).timestamp()
             self.last_line = t
         except (ValueError, OverflowError):
@@ -144,7 +193,9 @@ class State:
             if uid == "0":
                 return
             prev = self.online.get(uid)
-            self.online[uid] = (name, prev[1] if prev else t)   # respawn: same uid, keep the join time
+            # EN: respawn: same uid, keep the join time
+            # RU: возрождение: тот же uid, время входа остаётся
+            self.online[uid] = (name, prev[1] if prev else t)
             self.last_seen[name] = t
             self.alive(t)
         elif (x := R_ABANDON.match(msg)):
@@ -224,25 +275,34 @@ class State:
 
 
 class Save:
-    """--worlds: the last finished save of the world.
+    """EN: --worlds: the last finished save of the world.
 
-    worlds_local/<world>/_main.N.db2 is written next to _main.N.ok when the save N is complete.
-    db2: int32 world version, double netTime (seconds), int32 length of a gzip block. In the block: int32 N, N * int32 (zones),
-    int32, int32 count of global keys, the keys (.NET strings: 7-bit length, then UTF-8). The rest of the block is not needed.
-    The file is opened only when a new save appears.
+       worlds_local/<world>/_main.N.db2 is written next to _main.N.ok when the save N is complete.
+       db2: int32 world version, double netTime (seconds), int32 length of a gzip block. In the block: int32 N, N * int32 (zones),
+       int32, int32 count of global keys, the keys (.NET strings: 7-bit length, then UTF-8). The rest of the block is not needed.
+       The file is opened only when a new save appears.
+    RU: --worlds: последнее завершённое сохранение мира.
+
+       worlds_local/<world>/_main.N.db2 пишется рядом с _main.N.ok, когда сохранение N завершено.
+       db2: int32 версия мира, double netTime (секунды), int32 длина блока gzip. В блоке: int32 N, N * int32 (зоны),
+       int32, int32 число глобальных ключей, ключи (строки .NET: длина по 7 бит, затем UTF-8). Остаток блока не нужен.
+       Файл открывается, только когда появляется новое сохранение.
     """
     R_DB = re.compile(r"_main\.(\d+)\.db2$")
-    DAY = 1800                                       # seconds of world time in one day
-    # main bosses in the order of the game, key defeated_<id>
+    DAY = 1800                                       # seconds of world time in one day · секунд времени мира в одном дне
+    # EN: main bosses in the order of the game, key defeated_<id>
+    # RU: главные боссы в порядке игры, ключ defeated_<id>
     BOSSES = (("eikthyr", "Eikthyr"), ("gdking", "The Elder"), ("bonemass", "Bonemass"), ("dragon", "Moder"),
               ("goblinking", "Yagluth"), ("queen", "The Queen"), ("fader", "Fader"))
 
     def __init__(self, base, world="", world_from_log=lambda: ""):
         self.lock = threading.Lock()
         self.base = base
-        self.world = world                           # folder name; empty = the world from the log, then any
+        # EN: folder name; empty = the world from the log, then any
+        # RU: имя папки; пусто = мир из журнала, иначе любой
+        self.world = world
         self.world_from_log = world_from_log
-        self.key = None                              # (path, number, mtime) of the last file read
+        self.key = None   # (path, number, mtime) of the last file read · (путь, номер, mtime) последнего прочитанного файла
         self.number = 0
         self.worldver = 0
         self.nettime = 0.0
@@ -267,7 +327,7 @@ class Save:
             raise ValueError("string after the end of the block")
         return b[p:p + n].decode("utf-8", "replace"), p + n
 
-    MAX_BLOCK = 64 << 20                             # the block is a few MB even in a big world
+    MAX_BLOCK = 64 << 20   # the block is a few MB even in a big world · даже в большом мире блок всего несколько МБ
 
     @classmethod
     def parse(cls, path):
@@ -278,10 +338,14 @@ class Save:
                 raise ValueError("the file is too short")
             ver, nettime, ln = struct.unpack("<idi", head)
             if not (math.isfinite(nettime) and 0 <= nettime < 1e12):
-                raise ValueError(f"bad world time {nettime}")   # NaN or inf would break every /metrics answer
+                # EN: NaN or inf would break every /metrics answer
+                # RU: NaN или inf испортили бы каждый ответ /metrics
+                raise ValueError(f"bad world time {nettime}")
             if not 0 < ln <= min(size - 16, cls.MAX_BLOCK):
                 raise ValueError(f"bad block length {ln}")
-            block = f.read(ln)                       # only the header and the block, not the whole file
+            # EN: only the header and the block, not the whole file
+            # RU: только заголовок и блок, а не весь файл
+            block = f.read(ln)
         data = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(block, cls.MAX_BLOCK)
         n = struct.unpack_from("<i", data, 0)[0]
         if not 0 <= n <= 1 << 22:
@@ -316,7 +380,9 @@ class Save:
             return
         try:
             key = (best[0], best[1], os.stat(best[0]).st_mtime)
-        except OSError:                              # the game removed the old save right now: try again later
+        # EN: the game removed the old save right now: try again later
+        # RU: игра как раз удалила старое сохранение: попробуем позже
+        except OSError:
             return
         if key == self.key:
             return
@@ -325,7 +391,9 @@ class Save:
         except Exception as e:
             with self.lock:
                 self.errors += 1
-                self.key = key                       # don't try this file again, wait for the next save
+                # EN: don't try this file again, wait for the next save
+                # RU: этот файл больше не пробуем, ждём следующего сохранения
+                self.key = key
             print(f"save: {os.path.basename(best[0])}: {e!r}", file=sys.stderr, flush=True)
             return
         d = os.path.dirname(best[0])
@@ -350,7 +418,8 @@ class Save:
             metric(L, "valheim_world_day", "Day of the world from the last save (world time / 1800 s)", one(int(self.nettime // self.DAY)))
             metric(L, "valheim_world_time_seconds", "World time from the last save", one(round(self.nettime, 1)))
             metric(L, "valheim_world_file_version", "Version of the world format in the save", one(self.worldver))
-            # a key can be "name value", for example "activebosses 0"
+            # EN: a key can be "name value", for example "activebosses 0"
+            # RU: ключ может быть вида «имя значение», например «activebosses 0»
             metric(L, "valheim_world_global_key", "Global key of the world from the last save (defeated_* = a boss is defeated)",
                    [(f'key="{esc(k.split(" ", 1)[0])}",value="{esc(k.split(" ", 1)[1] if " " in k else "")}"', 1)
                     for k in self.keys] if ok else [])
@@ -381,28 +450,44 @@ def follow_world(save, interval=30.0):
 
 
 class Mods:
-    """--bepinex: plugins of a modded server, their errors and updates."""
-    R_HEAD = re.compile(r"^\[Message:\s*BepInEx\] BepInEx \S+ - valheim_server")          # first line of every start
+    """EN: --bepinex: plugins of a modded server, their errors and updates.
+    RU: --bepinex: плагины сервера с модами, их ошибки и обновления.
+    """
+    # EN: first line of every start
+    # RU: первая строка каждого запуска
+    R_HEAD = re.compile(r"^\[Message:\s*BepInEx\] BepInEx \S+ - valheim_server")
     R_LOADING = re.compile(r"^\[Info\s*:\s*BepInEx\] Loading \[(.+) (\d[^ \]]*)\]")
     R_DONE = re.compile(r"^\[Message:\s*BepInEx\] Chainloader startup complete")
     R_LEVEL = re.compile(r"^\[(Error|Fatal|Warning)\s*:\s*([^\]]+?)\s*\]")
     R_EXC = re.compile(r"\b[A-Za-z.]*Exception\b")
-    R_DATE = re.compile(r"\] (\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d):(\d\d): ")                # lines of the game have a date
-    # the Dedicated Simulation mod writes these every 5 minutes. Only lines of the mod itself, from the start of the line:
-    # another mod could write the chat of the players to this log, and a player must not invent lag or players here.
+    # EN: lines of the game have a date
+    # RU: в строках игры есть дата
+    R_DATE = re.compile(r"\] (\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d):(\d\d): ")
+    # EN: the Dedicated Simulation mod writes these every 5 minutes. Only lines of the mod itself, from the start of the line:
+    #   another mod could write the chat of the players to this log, and a player must not invent lag or players here.
+    # RU: мод Dedicated Simulation пишет их каждые 5 минут. Берутся только строки самого мода, с начала строки:
+    #   другой мод может писать в этот журнал чат игроков, а игрок не должен придумывать здесь лаги или игроков.
     DS = r"^\[(?:Info|Message|Warning)\s*:\s*(?:Sarkastic\.gg )?Dedicated Simulation\s*\]\s*"
     R_PERF = re.compile(DS + r"Performance over \d+ min, (\d+) player\(s\): ([\d.]+) FPS, frame avg ([\d.]+) ms, median ([\d.]+), "
                         r"95% ([\d.]+), 99% ([\d.]+), worst ([\d.]+) ms, (\d+) over 100 ms")
     R_NET = re.compile(DS + r"Networking (.+?): send queue full in ([\d.,]+)% of (\d+) send ticks, at most (\d+) of (\d+) KB queued")
-    R_PLATFORM_ID = re.compile(r"\s*[\(\[]?\b(?:Steam|PlayFab|Xbox)?_?\d{8,}\b[\)\]]?\s*", re.I)  # a Steam or PlayFab id next to the name
-    NET_WINDOW = 900                                 # seconds a Networking line is shown, the mod writes every 5 minutes
-    MAX_PLAYERS = 100                                # players kept from Networking lines
-    MAX_NAME = 64                                    # characters of a nickname in a label
-    MAX_SOURCES = 50                                 # sources of errors with their own label, the rest are "other"
-    PACKAGES_TTL = 60                                # seconds the list of packages is kept
-    R_NAME = re.compile(r"[A-Za-z0-9_]+")                                                   # Thunderstore names, fullmatch only
-    R_VERSION = re.compile(r"\d{1,9}\.\d{1,9}\.\d{1,9}")                                    # Thunderstore versions, fullmatch only
-    SKIP = ("BepInExPack_Valheim",)                                                         # the loader, not a plugin
+    # EN: a Steam or PlayFab id next to the name
+    # RU: Steam или PlayFab id рядом с именем
+    R_PLATFORM_ID = re.compile(r"\s*[\(\[]?\b(?:Steam|PlayFab|Xbox)?_?\d{8,}\b[\)\]]?\s*", re.I)
+    # EN: seconds a Networking line is shown, the mod writes every 5 minutes
+    # RU: сколько секунд показывать строку Networking, мод пишет каждые 5 минут
+    NET_WINDOW = 900
+    MAX_PLAYERS = 100   # players kept from Networking lines · сколько игроков хранить из строк Networking
+    MAX_NAME = 64                                    # characters of a nickname in a label · символов ника в метке
+    # EN: sources of errors with their own label, the rest are "other"
+    # RU: источники ошибок со своей меткой, остальные идут в "other"
+    MAX_SOURCES = 50
+    PACKAGES_TTL = 60   # seconds the list of packages is kept · сколько секунд хранить список пакетов
+    R_NAME = re.compile(r"[A-Za-z0-9_]+")   # Thunderstore names, fullmatch only · имена Thunderstore, только fullmatch
+    # EN: Thunderstore versions, fullmatch only
+    # RU: версии Thunderstore, только fullmatch
+    R_VERSION = re.compile(r"\d{1,9}\.\d{1,9}\.\d{1,9}")
+    SKIP = ("BepInExPack_Valheim",)   # the loader, not a plugin · загрузчик, а не плагин
 
     def __init__(self, base, check_every):
         self.lock = threading.Lock()
@@ -410,24 +495,31 @@ class Mods:
         self.log_path = os.path.join(base, "LogOutput.log")
         self.check_every = check_every
         self.readable = 0
-        self.loaded = {}                             # plugin -> version, this start
+        self.loaded = {}                             # plugin -> version, this start · плагин -> версия, этот запуск
         self.startup_done = 0
         self.start_ts = 0.0
-        self.errors = collections.Counter()          # (level, source) -> lines, this start
+        # EN: (level, source) -> lines, this start
+        # RU: (уровень, источник) -> строк, этот запуск
+        self.errors = collections.Counter()
         self.errors_total = collections.Counter()
         self.exceptions = 0
-        self.perf = None                             # (players, fps, avg, median, p95, p99, worst, slow frames)
+        # EN: (players, fps, avg, median, p95, p99, worst, slow frames)
+        # RU: (игроки, fps, среднее, медиана, p95, p99, худшее, медленные кадры)
+        self.perf = None
         self.perf_ts = 0.0
-        self.net = {}                                # player -> (ratio, ticks, max KB, limit KB, time read)
-        self.latest = {}                             # "author/package" -> (latest version, deprecated)
+        # EN: player -> (ratio, ticks, max KB, limit KB, time read)
+        # RU: игрок -> (доля, тики, макс. КБ, предел КБ, время чтения)
+        self.net = {}
+        self.latest = {}   # "author/package" -> (latest version, deprecated) · "автор/пакет" -> (последняя версия, устарел)
         self.check_ts = 0.0
         self.check_errors = 0
         self.lines = 0
-        self.sources = set()                         # sources of errors that have their own label
+        self.sources = set()   # sources of errors that have their own label · источники ошибок, у которых есть своя метка
         self.pkgs, self.pkgs_ts = [], None
 
     def packages(self):
-        # the r2modman / Thunderstore layout: plugins/<Author>-<Package>/manifest.json. Read again once a minute, not on every scrape
+        # EN: the r2modman / Thunderstore layout: plugins/<Author>-<Package>/manifest.json. Read again once a minute, not on every scrape
+        # RU: раскладка r2modman / Thunderstore: plugins/<Author>-<Package>/manifest.json. Перечитывается раз в минуту, а не при каждом опросе
         now = time.time()
         if self.pkgs_ts is not None and 0 <= now - self.pkgs_ts < self.PACKAGES_TTL:
             return self.pkgs
@@ -447,7 +539,8 @@ class Mods:
         return out
 
     def player(self, raw):
-        # the nickname for a label: without a platform id, not too long
+        # EN: the nickname for a label: without a platform id, not too long
+        # RU: ник для метки: без id платформы и не слишком длинный
         name = self.R_PLATFORM_ID.sub(" ", raw).strip()[:self.MAX_NAME].strip()
         return name or None
 
@@ -471,7 +564,9 @@ class Mods:
                 try:
                     self.net[name] = (float(x.group(2).replace(",", ".")) / 100, int(x.group(3)), int(x.group(4)),
                                       int(x.group(5)), now)
-                except ValueError:                   # "1.2.3%": skip this line, not the rest of the batch
+                # EN: "1.2.3%": skip this line, not the rest of the batch
+                # RU: "1.2.3%": пропускаем эту строку, а не остаток пачки
+                except ValueError:
                     pass
             return
         if not self.start_ts and (x := self.R_DATE.search(line)):
@@ -488,7 +583,9 @@ class Mods:
             try:
                 self.perf = tuple(float(v) for v in x.groups())
                 self.perf_ts = time.time()
-            except ValueError:                       # "1.2.3 FPS": skip this line, not the rest of the batch
+            # EN: "1.2.3 FPS": skip this line, not the rest of the batch
+            # RU: "1.2.3 FPS": пропускаем эту строку, а не остаток пачки
+            except ValueError:
                 pass
         elif (x := self.R_LEVEL.match(line)):
             source = x.group(2)[:self.MAX_NAME]
@@ -518,7 +615,9 @@ class Mods:
                 if not isinstance(o, dict) or not isinstance(latest, str) or not self.R_VERSION.fullmatch(latest):
                     raise ValueError("no version like 1.2.3 in the answer")
                 res[f"{a}/{n}"] = (latest, o.get("is_deprecated") is True)
-            except Exception as e:                   # no network or Thunderstore is down: try again next time
+            # EN: no network or Thunderstore is down: try again next time
+            # RU: нет сети или Thunderstore не работает: попробуем в следующий раз
+            except Exception as e:
                 bad += 1
                 print(f"check updates {a}/{n}: {e!r}", file=sys.stderr, flush=True)
             time.sleep(1)
@@ -566,7 +665,9 @@ class Mods:
                        [('stat="avg"', avg), ('stat="median"', med), ('stat="p95"', p95), ('stat="p99"', p99), ('stat="worst"', worst)])
                 metric(L, "valheim_ds_slow_frames", "Dedicated Simulation: frames longer than 100 ms in 5 minutes", [("", int(slow))])
                 metric(L, "valheim_ds_perf_timestamp_seconds", "When the last Performance line was read", [("", int(self.perf_ts))])
-            self.prune_net(now)                      # old lines go away from memory too, not only from the output
+            # EN: old lines go away from memory too, not only from the output
+            # RU: старые строки уходят и из памяти, а не только из вывода
+            self.prune_net(now)
             net = self.net
             P = lambda p: f'player="{esc(p)}"'
             metric(L, "valheim_ds_net_queue_full_ratio", "Dedicated Simulation: share of send ticks with a full queue in 5 minutes "
@@ -579,14 +680,18 @@ class Mods:
 
 
 def follow_mods(mods, interval=5.0):
-    # like follow(), but only the first line of a new start (R_HEAD) resets the state:
-    # logrotate with copytruncate only makes the file shorter
+    # EN: like follow(), but only the first line of a new start (R_HEAD) resets the state:
+    #   logrotate with copytruncate only makes the file shorter
+    # RU: как follow(), но состояние сбрасывает только первая строка нового запуска (R_HEAD):
+    #   logrotate с copytruncate лишь делает файл короче
     f, ino, pos, buf, problem = None, None, 0, b"", None
     while True:
         try:
             try:
                 s = os.stat(mods.log_path)
-            except FileNotFoundError:                # no BepInEx (yet): quiet, valheim_mods_log_readable 0
+            # EN: no BepInEx (yet): quiet, valheim_mods_log_readable 0
+            # RU: BepInEx (ещё) нет: молчим, valheim_mods_log_readable 0
+            except FileNotFoundError:
                 mods.readable = 0
                 time.sleep(interval)
                 continue
@@ -615,7 +720,7 @@ def follow_mods(mods, interval=5.0):
 
 
 def check_loop(mods):
-    time.sleep(120)                                  # let the server start first
+    time.sleep(120)                                  # let the server start first · даём серверу сначала запуститься
     while True:
         try:
             mods.check_updates()
@@ -625,7 +730,8 @@ def check_loop(mods):
 
 
 def follow(path, st, interval=2.0):
-    # bytes, not text: the position is a real offset even if a letter is cut in half at the end of the file
+    # EN: bytes, not text: the position is a real offset even if a letter is cut in half at the end of the file
+    # RU: байты, а не текст: позиция остаётся настоящим смещением, даже если буква в конце файла разрезана пополам
     f, ino, pos, buf, problem = None, None, 0, b"", None
     while True:
         try:
@@ -648,8 +754,10 @@ def follow(path, st, interval=2.0):
                     for ln in lines:
                         st.feed(ln.decode("utf-8", "replace"))
             problem = None
-        except Exception as e:                       # one strange line must not stop the exporter
-            if repr(e) != problem:                   # say it once, not every 2 seconds
+        # EN: one strange line must not stop the exporter
+        # RU: одна странная строка не должна останавливать экспортёр
+        except Exception as e:
+            if repr(e) != problem:   # say it once, not every 2 seconds · сообщаем один раз, а не каждые 2 секунды
                 problem = repr(e)
                 print(f"{path}: {problem}", file=sys.stderr, flush=True)
         time.sleep(interval)
@@ -690,7 +798,9 @@ def main():
         if save:
             try:
                 save.poll(force=True)
-            except Exception as e:                   # a broken or missing save must not stop --once
+            # EN: a broken or missing save must not stop --once
+            # RU: испорченное или отсутствующее сохранение не должно мешать --once
+            except Exception as e:
                 print(f"worlds: {e!r}", file=sys.stderr, flush=True)
         if mods and os.path.exists(mods.log_path):
             mods.readable = 1
@@ -699,7 +809,8 @@ def main():
                     mods.feed(ln.rstrip("\r\n"))
         sys.stdout.write(render())
         return
-    # In a container this process is PID 1, and PID 1 ignores SIGTERM without a handler: every stop took 10 s
+    # EN: In a container this process is PID 1, and PID 1 ignores SIGTERM without a handler: every stop took 10 s
+    # RU: В контейнере у этого процесса PID 1, а PID 1 без обработчика игнорирует SIGTERM: каждая остановка занимала 10 с
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     threading.Thread(target=follow, args=(a.log, st), daemon=True).start()
     if save:

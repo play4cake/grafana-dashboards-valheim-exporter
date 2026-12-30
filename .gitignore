@@ -1,11 +1,11 @@
-# your settings and data stay here
+# your settings and data stay here · ваши настройки и данные остаются здесь
 .env
 compose.override.yaml
 state/
 *.sqlite
 *.log
 __pycache__/
-# editor leftovers
+# editor leftovers · остатки редакторов
 *.bak
 *.old
 *~

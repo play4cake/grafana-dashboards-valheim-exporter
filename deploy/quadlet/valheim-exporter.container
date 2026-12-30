@@ -1,8 +1,13 @@
-# valheim-exporter for Podman (Quadlet, rootful). Install:
-#   podman build -t localhost/valheim-exporter .
-#   nano deploy/quadlet/valheim-exporter.container          # your path in Volume=
-#   install -m 644 deploy/quadlet/valheim-exporter.container /etc/containers/systemd/
-#   systemctl daemon-reload && systemctl start valheim-exporter
+# EN: valheim-exporter for Podman (Quadlet, rootful). Install:
+#     podman build -t localhost/valheim-exporter .
+#     nano deploy/quadlet/valheim-exporter.container          # your path in Volume=
+#     install -m 644 deploy/quadlet/valheim-exporter.container /etc/containers/systemd/
+#     systemctl daemon-reload && systemctl start valheim-exporter
+# RU: valheim-exporter для Podman (Quadlet, от root). Установка:
+#     podman build -t localhost/valheim-exporter .
+#     nano deploy/quadlet/valheim-exporter.container          # ваш путь в Volume=
+#     install -m 644 deploy/quadlet/valheim-exporter.container /etc/containers/systemd/
+#     systemctl daemon-reload && systemctl start valheim-exporter
 [Unit]
 Description=valheim-exporter: Valheim server metrics for Prometheus
 
@@ -13,20 +18,27 @@ Pull=never
 DropCapability=ALL
 NoNewPrivileges=true
 ReadOnly=true
-# SELinux: read the folder of the game container without changing its labels
+# EN: SELinux: read the folder of the game container without changing its labels
+# RU: SELinux: читать папку игрового контейнера, не меняя её метки
 SecurityLabelDisable=true
-# time zone of the game server
+# EN: time zone of the game server
+# RU: часовой пояс игрового сервера
 Environment=TZ=UTC
-# the folder and not the file: LinuxGSM makes a new file on every start
+# EN: the folder and not the file: LinuxGSM makes a new file on every start
+# RU: папка, а не файл: LinuxGSM создаёт новый файл при каждом запуске
 Volume=/opt/valheim/data/log/console:/logs:ro
 Exec=--log /logs/vhserver-console.log
-# optional, see README.md: the world save and mods. Uncomment, then add "--worlds /worlds" and/or "--bepinex /bepinex" to Exec=
+# EN: optional, see README.md: the world save and mods. Uncomment, then add "--worlds /worlds" and/or "--bepinex /bepinex" to Exec=
+# RU: необязательно, см. README.md: сохранение мира и моды. Раскомментируйте, затем добавьте «--worlds /worlds» и/или «--bepinex /bepinex» в Exec=
 #Volume=/opt/valheim/data/.config/unity3d/IronGate/Valheim/worlds_local:/worlds:ro
 #Volume=/opt/valheim/data/serverfiles/BepInEx:/bepinex:ro
-# hide the configs of the mods (passwords, webhooks), the exporter needs only LogOutput.log and plugins/*/manifest.json
+# EN: hide the configs of the mods (passwords, webhooks), the exporter needs only LogOutput.log and plugins/*/manifest.json
+# RU: скрыть настройки модов (пароли, вебхуки), экспортёру нужны только LogOutput.log и plugins/*/manifest.json
 #Tmpfs=/bepinex/config
-# with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never.
-# Thunderstore sees the IP of the server and the list of installed packages.
+# EN: with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never.
+#   Thunderstore sees the IP of the server and the list of installed packages.
+# RU: с --bepinex: спрашивать thunderstore.io о новых версиях модов каждые N секунд, 0 = никогда.
+#   Thunderstore видит IP сервера и список установленных пакетов.
 Environment=CHECK_UPDATES=21600
 PublishPort=127.0.0.1:27001:27001
 HealthCmd=wget -qO- http://127.0.0.1:27001/metrics | grep -q '^valheim_exporter_log_readable 1' || exit 1

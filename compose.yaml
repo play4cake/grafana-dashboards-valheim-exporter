@@ -1,8 +1,13 @@
-# The exporter for your server.
-#   cp .env.example .env && nano .env
-#   docker compose up -d --build
-#   curl -s http://127.0.0.1:27001/metrics | grep a2s_server
-# The world save and mods are optional, see "Optional: the world save and mods" in README.md.
+# EN: The exporter for your server.
+#     cp .env.example .env && nano .env
+#     docker compose up -d --build
+#     curl -s http://127.0.0.1:27001/metrics | grep a2s_server
+#   The world save and mods are optional, see "Optional: the world save and mods" in README.md.
+# RU: Экспортёр для вашего сервера.
+#     cp .env.example .env && nano .env
+#     docker compose up -d --build
+#     curl -s http://127.0.0.1:27001/metrics | grep a2s_server
+#   Сохранение мира и моды необязательны, см. «Optional: the world save and mods» в README.md.
 
 services:
   valheim-exporter:
@@ -10,17 +15,20 @@ services:
     image: valheim-exporter
     container_name: valheim-exporter
     restart: unless-stopped
-    # no rights at all, it only reads the log
+    # EN: no rights at all, it only reads the log
+    # RU: никаких прав, он только читает журнал
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     command: ["--log", "/logs/vhserver-console.log"]
     environment:
       TZ: ${TZ:-UTC}
-      # with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never
+      # EN: with --bepinex: ask thunderstore.io for new versions of the mods every N seconds, 0 = never
+      # RU: с --bepinex: спрашивать thunderstore.io о новых версиях модов каждые N секунд, 0 = никогда
       CHECK_UPDATES: ${CHECK_UPDATES:-21600}
     volumes:
-      # the folder and not the file: LinuxGSM makes a new file on every start
+      # EN: the folder and not the file: LinuxGSM makes a new file on every start
+      # RU: папка, а не файл: LinuxGSM создаёт новый файл при каждом запуске
       - ${LOG_DIR:?set it in .env}:/logs:ro
     ports:
       - "${LISTEN_IP:-127.0.0.1}:27001:27001"

@@ -1,5 +1,6 @@
 FROM docker.io/library/python:3.15-alpine
-# time zones: Valheim writes local time to the log
+# EN: time zones: Valheim writes local time to the log
+# RU: часовые пояса: Valheim пишет в журнал местное время
 RUN apk add --no-cache tzdata
 COPY --chmod=0755 valheim-exporter.py /usr/local/bin/valheim-exporter.py
 LABEL org.opencontainers.image.title="valheim-exporter" \
