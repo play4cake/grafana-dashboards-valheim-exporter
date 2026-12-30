@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed:** the exporter stops at once on `docker stop` or `podman stop`; before, the container waited 10 seconds and was killed · **Исправлено:** экспортер сразу завершается по `docker stop` и `podman stop`; раньше контейнер ждал 10 секунд, и его убивали.
 - README: a diagram, a terminal, alert rules, screenshots of the world save and mods, one row of badges; no code changes · README: схема, терминал, правила алертов, снимки сейва мира и модов, один ряд бейджей; код не менялся.
 - README: the English and Russian parts have the same content, no comments inside code blocks.
 

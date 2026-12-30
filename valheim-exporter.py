@@ -40,7 +40,7 @@ Run:
   valheim-exporter.py --log ... --worlds /worlds --bepinex /bepinex
   valheim-exporter.py --log ... --once                   print the metrics and exit (never asks Thunderstore)
 """
-import argparse, collections, glob, http.server, json, math, os, re, struct, sys, threading, time, urllib.request, zlib
+import argparse, collections, glob, http.server, json, math, os, re, signal, struct, sys, threading, time, urllib.request, zlib
 from datetime import datetime
 
 VERSION = "1.1.0"
@@ -699,6 +699,8 @@ def main():
                     mods.feed(ln.rstrip("\r\n"))
         sys.stdout.write(render())
         return
+    # In a container this process is PID 1, and PID 1 ignores SIGTERM without a handler: every stop took 10 s
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     threading.Thread(target=follow, args=(a.log, st), daemon=True).start()
     if save:
         threading.Thread(target=follow_world, args=(save,), daemon=True).start()

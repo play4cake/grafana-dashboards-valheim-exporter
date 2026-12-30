@@ -516,6 +516,18 @@ class Once(unittest.TestCase):
             m = self.run_once("--log", str(base / "console.log"), "--worlds", str(base / "worlds"))
         self.assertEqual(m["a2s_server_up"], "1")
 
+    def test_stops_on_sigterm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = pathlib.Path(tmp) / "console.log"
+            log.write_text(line(START[0]) + "\n", encoding="utf-8")
+            p = subprocess.Popen([sys.executable, "-u", str(ROOT / "valheim-exporter.py"), "--log", str(log), "--listen", "127.0.0.1", "--port", "0"],
+                                 stdout=subprocess.PIPE, text=True)
+            self.addCleanup(p.kill)
+            self.assertIn("/metrics", p.stdout.readline())     # started
+            p.terminate()
+            self.assertEqual(p.wait(timeout=5), 0)
+            p.stdout.close()
+
 
 if __name__ == "__main__":
     unittest.main()
