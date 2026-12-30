@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Builds dashboards/valheim-exporter-{en,ru}.json. Edit this file, not the JSON.
+"""EN: Builds dashboards/valheim-exporter-{en,ru}.json. Edit this file, not the JSON.
 
-  python3 tools/make-dashboards.py           write the files
-  python3 tools/make-dashboards.py --check   only compare, for CI
+     python3 tools/make-dashboards.py           write the files
+     python3 tools/make-dashboards.py --check   only compare, for CI
+RU: Собирает dashboards/valheim-exporter-{en,ru}.json. Правьте этот файл, а не JSON.
+
+     python3 tools/make-dashboards.py           записать файлы
+     python3 tools/make-dashboards.py --check   только сравнить, для CI
 """
 import itertools
 import json
@@ -38,7 +42,9 @@ def build(lang):
             p["transformations"] = transformations
         sink[0].append(p)
 
-    sink = [panels]                         # where new panels go: the dashboard or a collapsed row
+    # EN: where new panels go: the dashboard or a collapsed row
+    # RU: куда идут новые панели: дашборд или свёрнутая строка
+    sink = [panels]
 
     def row(title, y, collapsed=False):
         r = {"id": next(ids), "type": "row", "title": title, "collapsed": collapsed, "panels": [],
@@ -79,7 +85,8 @@ def build(lang):
                 "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": color}}] + [{"id": k, "value": v} for k, v in extra]}
 
     def labels_table(title, expr, x, y, w, h, columns, empty, value=None, sort=None, desc=""):
-        # columns: label -> header, in this order; value: (header, mappings) to show the value too
+        # EN: columns: label -> header, in this order; value: (header, mappings) to show the value too
+        # RU: столбцы: метка -> заголовок, в этом порядке; value: (заголовок, соответствия), чтобы показать и значение
         names = list(columns)
         hide = {"Time": True, "__name__": True, "job": True, "instance": True, "server": True}
         if not value:
@@ -103,7 +110,7 @@ def build(lang):
     timeline = {"showValue": "never", "mergeValues": True, "alignValue": "center", "rowHeight": 0.8,
                 "legend": {"showLegend": False, "displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
 
-    # ---- now
+    # ---- now · сейчас
     y = 0
     row(t("Now", "Сейчас"), y)
     y += 1
@@ -138,7 +145,7 @@ def build(lang):
          desc=t("The link between the server and Steam", "Связь сервера со Steam"))
     y += 4
 
-    # ---- players
+    # ---- players · игроки
     row(t("Players", "Игроки"), y)
     y += 1
     graph(t("Players online", "Игроки онлайн"), [tgt(f"a2s_server_players{S}", players), tgt(f"a2s_server_max_players{S}", slots, "B")],
@@ -177,7 +184,7 @@ def build(lang):
           t("nobody yet", "пока никого"))
     y += 7
 
-    # ---- world
+    # ---- world · мир
     row(t("World", "Мир"), y)
     y += 1
     save, objects, saves, backup = t("save", "сейв"), t("objects", "объекты"), t("saves per hour", "сейвов за час"), t("since the last backup", "с последней автокопии")
@@ -191,7 +198,7 @@ def build(lang):
           overrides=[paint(saves, GREEN), paint(backup, ORANGE, ("unit", "s"), ("custom.axisPlacement", "right"))])
     y += 8
 
-    # ---- the save file (--worlds), works without mods
+    # ---- the save file (--worlds), works without mods · файл сохранения (--worlds), работает без модов
     need_worlds = t("needs --worlds", "нужен --worlds")
     defeated = [{"type": "value", "options": {"0": {"text": t("not yet", "ещё нет"), "color": GREY, "index": 0},
                                               "1": {"text": t("defeated", "побеждён"), "color": GREEN, "index": 1}}}]
@@ -214,7 +221,7 @@ def build(lang):
           overrides=[paint("chunks", BLUE), paint(chunks_db2, PURPLE)])
     y += 10
 
-    # ---- mods (--bepinex), folded: a vanilla server has nothing here
+    # ---- mods (--bepinex), folded: a vanilla server has nothing here · моды (--bepinex), свёрнуто: без модов тут пусто
     row(t("Mods (BepInEx)", "Моды (BepInEx)"), y, collapsed=True)
     y += 1
     need_bepinex = t("needs --bepinex", "нужен --bepinex")

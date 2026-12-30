@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Invents a week of a Valheim server: a console log for the exporter and history for Prometheus.
+"""EN: Invents a week of a Valheim server: a console log for the exporter and history for Prometheus.
 
-The server has two invented mods and the Dedicated Simulation lines, and the world is saved every 30 minutes,
-so all parts of the dashboards have data. All names, ids and codes are made up. Usage: make-demo.py OUTPUT_DIR
+   The server has two invented mods and the Dedicated Simulation lines, and the world is saved every 30 minutes,
+   so all parts of the dashboards have data. All names, ids and codes are made up. Usage: make-demo.py OUTPUT_DIR
+RU: Придумывает неделю сервера Valheim: журнал консоли для экспортёра и историю для Prometheus.
+
+   У сервера два придуманных мода и строки Dedicated Simulation, мир сохраняется каждые 30 минут,
+   поэтому данные есть во всех частях дашбордов. Все имена, id и коды придуманы. Запуск: make-demo.py ПАПКА
 """
 import gzip
 import importlib.util
@@ -26,15 +30,17 @@ spec.loader.exec_module(vx)
 rnd = random.Random(11)
 now = int(time.time())
 begin = now - DAYS * 86400
-restart = now - int(2.6 * 86400)        # the server was restarted once, the log starts again
-lines = []                              # (time, text)
+# EN: the server was restarted once, the log starts again
+# RU: сервер один раз перезапускали, журнал начинается заново
+restart = now - int(2.6 * 86400)
+lines = []                              # (time, text) · (время, текст)
 
 
 def say(t, text):
     lines.append((int(t), text))
 
 
-visits = []                             # (start, end or None, nickname, uid)
+visits = []                             # (start, end or None, nickname, uid) · (начало, конец или None, ник, uid)
 for number, nick in enumerate(VIKINGS):
     love, free = rnd.uniform(0.4, 0.9), begin
     for day in range(DAYS + 1):
@@ -68,7 +74,7 @@ for i, t in enumerate(range(begin + 600, now, 600)):
         continue
     online = sum(1 for start, end, _, _ in visits if start <= t and (end is None or end > t))
     say(t, f" Connections {online} ZDOS:{int(412000 + i * 21 + 900 * online + rnd.gauss(0, 120))}  sent:0 recv:0")
-    if i % 3 == 2:                      # a save every 30 minutes
+    if i % 3 == 2:                      # a save every 30 minutes · сохранение каждые 30 минут
         number += 1
         say(t + 30, f"World save (5/5) done. Total time [{int(310 + i * 0.12 + rnd.gauss(0, 25))}ms]")
         say(t + 30, f"World saved => Save number {number}")
@@ -76,8 +82,9 @@ for i, t in enumerate(range(begin + 600, now, 600)):
         say(t + 31, "World auto backup saved")
 lines.sort(key=lambda x: x[0])
 
-# BepInEx: a new log on every start, Dedicated Simulation writes every 5 minutes
-mod_lines = []                          # (time, text)
+# EN: BepInEx: a new log on every start, Dedicated Simulation writes every 5 minutes
+# RU: BepInEx: новый журнал при каждом запуске, Dedicated Simulation пишет каждые 5 минут
+mod_lines = []                          # (time, text) · (время, текст)
 for start in (begin, restart + 120):
     mod_lines += [(start - 30, "[Message:   BepInEx] BepInEx 5.4.2333 - valheim_server"),
                   (start - 29, "[Info   :   BepInEx] Loading [Auto Doors 1.2.0]"),
@@ -120,7 +127,8 @@ for folder, name, version in (("DemoAuthor-AutoDoors", "AutoDoors", "1.2.0"), ("
 with open(BEPINEX / "LogOutput.log", "w", encoding="utf-8") as f:
     f.writelines(mod_stamped(t, text) + "\n" for t, text in mod_lines if t > restart + 60)
 
-# the world folder: the game keeps the last saves, _main.N.ok says that the save N is complete
+# EN: the world folder: the game keeps the last saves, _main.N.ok says that the save N is complete
+# RU: папка мира: игра хранит последние сохранения, _main.N.ok означает, что сохранение N завершено
 WORLD = OUT / "worlds" / "Midgard"
 WORLD.mkdir(parents=True, exist_ok=True)
 for i in range(40):
@@ -134,13 +142,19 @@ def write_save(number, world_time, keys):
     body = struct.pack("<i", 3) + bytes(12) + struct.pack("<i", 0) + struct.pack("<i", len(keys))
     for k in keys:
         body += bytes([len(k)]) + k.encode()
-    block = gzip.compress(body + bytes(5), mtime=0) + bytes(3000 + 4 * number)      # the size grows like a real world
+    # EN: the size grows like a real world
+    # RU: размер растёт, как у настоящего мира
+    block = gzip.compress(body + bytes(5), mtime=0) + bytes(3000 + 4 * number)
     (WORLD / f"_main.{number}.db2").write_bytes(struct.pack("<idi", 42, world_time, len(block)) + block)
     (WORLD / f"_main.{number}.ok").write_bytes(b"")
-    (WORLD / "0f_0f__1_99.chunk").write_bytes(b"\0" * (2000 * (number - 1100)))     # people build: one chunk grows
+    # EN: people build: one chunk grows
+    # RU: люди строят: один чанк растёт
+    (WORLD / "0f_0f__1_99.chunk").write_bytes(b"\0" * (2000 * (number - 1100)))
 
-# history: ask the exporter what it would show at every step.
-# Tables and info panels show only the last value, it comes from the running exporter: no history for them, it is smaller.
+# EN: history: ask the exporter what it would show at every step.
+#   Tables and info panels show only the last value, it comes from the running exporter: no history for them, it is smaller.
+# RU: история: спрашиваем у экспортёра, что он показал бы на каждом шаге.
+#   Таблицы и информационные панели показывают только последнее значение, его даёт работающий экспортёр: истории для них нет, так меньше.
 NOT_IN_HISTORY = ("valheim_exporter_log_readable", "valheim_exporter_info", "valheim_world_boss_defeated", "valheim_world_global_key",
                   "valheim_world_file_version", "valheim_world_save_parse_errors_total", "valheim_mod_", "valheim_mods_",
                   "valheim_ds_net_send_ticks", "valheim_ds_net_queue_max_kb", "valheim_ds_perf_timestamp_seconds")
@@ -161,7 +175,7 @@ for moment in range(begin, now, STEP):
     while mod_position < len(mod_lines) and mod_lines[mod_position][0] <= moment:
         mods.feed(mod_stamped(*mod_lines[mod_position]))
         mod_position += 1
-    if state.online:                            # the time of the world goes on only when somebody plays
+    if state.online:   # the time of the world goes on only when somebody plays · время мира идёт, только когда кто-то играет
         world_time += STEP
     if state.save_number != last_save and state.save_number:
         last_save = state.save_number

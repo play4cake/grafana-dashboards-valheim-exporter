@@ -1,4 +1,5 @@
-# Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# EN: Alert rules, optional. Put the file next to prometheus.yml and add it to rule_files.
+# RU: Правила алертов, необязательные. Положите файл рядом с prometheus.yml и добавьте его в rule_files.
 groups:
   - name: valheim-exporter
     rules:
@@ -21,7 +22,8 @@ groups:
         annotations:
           summary: "Valheim server {{ $labels.server }} is down"
       - alert: ValheimWorldNotSaved
-        # the default save interval is 30 minutes
+        # EN: the default save interval is 30 minutes
+        # RU: обычный интервал сохранения 30 минут
         expr: >-
           a2s_server_up{job="valheim-exporter"} == 1
           and time() - (valheim_world_last_save_timestamp_seconds > 0 or valheim_server_start_timestamp_seconds > 0) > 7200
@@ -29,9 +31,11 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "The world of {{ $labels.server }} was not saved for more than 2 hours"
-      # --bepinex only, nothing to do on a vanilla server
+      # EN: --bepinex only, nothing to do on a vanilla server
+      # RU: только с --bepinex, на сервере без модов не срабатывает
       - alert: ValheimModsNotLoaded
-        # BepInEx did not finish, or its log is older than the start of the server: the server started without mods
+        # EN: BepInEx did not finish, or its log is older than the start of the server: the server started without mods
+        # RU: BepInEx не догрузился или его журнал старше запуска сервера: сервер запустился без модов
         expr: >-
           a2s_server_up{job="valheim-exporter"} == 1
           and (valheim_mods_startup_complete == 0
