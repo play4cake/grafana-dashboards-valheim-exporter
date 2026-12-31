@@ -83,7 +83,7 @@ RU: valheim-exporter: метрики сервера Valheim для Prometheus и
 import argparse, collections, glob, http.server, json, math, os, re, signal, struct, sys, threading, time, urllib.request, zlib
 from datetime import datetime
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 TS = re.compile(r"^(\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d):(\d\d): (.*)$")
 # EN: color codes: without this "Game server connected" was lost
