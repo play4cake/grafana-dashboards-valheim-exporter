@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-31
+
 - **Fixed:** the exporter stops at once on `docker stop` or `podman stop`; before, the container waited 10 seconds and was killed · **Исправлено:** экспортер сразу завершается по `docker stop` и `podman stop`; раньше контейнер ждал 10 секунд, и его убивали.
 - README: a diagram, a terminal, alert rules, screenshots of the world save and mods, one row of badges; no code changes · README: схема, терминал, правила алертов, снимки сейва мира и модов, один ряд бейджей; код не менялся.
-- README: the English and Russian parts have the same content, no comments inside code blocks.
+- The base image is Python 3.15 (it was 3.13) · Базовый образ - Python 3.15 (был 3.13).
+- `SECURITY.md`: how to report a vulnerability. Dependabot keeps the GitHub Actions and the base image up to date · `SECURITY.md`: как сообщить об уязвимости. Dependabot обновляет GitHub Actions и базовый образ.
+- README: the English and Russian parts have the same content, no comments inside code blocks · README: английская и русская части одинаковы по содержанию, в блоках кода нет комментариев.
+- Comments in the code are in English and Russian · Комментарии в коде на английском и русском.
 
 ## 1.1.0 — 2026-12-24
 
